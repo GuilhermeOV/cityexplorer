@@ -1,0 +1,75 @@
+
+=== Teste 1: tudo num raio de 2 km, do mais perto ao mais longe ===
+    Esperado: 11 estabelecimentos; "Bar Longe Demais" NÃO aparece.
+             nome             |  categoria  | distancia_m 
+------------------------------+-------------+-------------
+ Bar da Esquina               | Bar         |          30
+ Choperia Matinal             | Bar         |         107
+ Sorveteria Gelato            | Sorveteria  |         118
+ Café Grão Mineiro            | Cafeteria   |         124
+ Cafeteria do Museu           | Cafeteria   |         237
+ Cantina da Nonna             | Restaurante |         419
+ Bar do Coreto                | Bar         |         602
+ Restaurante Sabor do Cerrado | Restaurante |         838
+ Pizzaria Forno a Lenha       | Pizzaria    |         857
+ Lanchonete do Parque         | Lanchonete  |        1218
+ Boteco Vira-Lata             | Bar         |        1372
+
+
+=== Teste 2: horário que atravessa a meia-noite ===
+    Esperado: Bar do Coreto aberto sábado 23:00 e domingo 01:00; fechado domingo 03:00.
+ sabado_23h | domingo_01h | domingo_03h 
+------------+-------------+-------------
+ t          | t           | f
+
+
+=== Teste 3: "bar pet-friendly perto de praça aberto agora" ===
+    Esperado: SÓ o Bar do Coreto.
+     nome      | distancia_m | aberto |    ponto_proximo     
+---------------+-------------+--------+----------------------
+ Bar do Coreto |         602 | t      | Praça das Mangueiras
+
+
+=== Teste 4: mesmo pedido às 15:00 ===
+    Esperado: SÓ a Choperia Matinal (os bares noturnos estão fechados).
+       nome       | distancia_m | aberto | ponto_proximo 
+------------------+-------------+--------+---------------
+ Choperia Matinal |         107 | t      | Praça Central
+
+
+=== Teste 5: "cafeteria com wi-fi aberta de manhã" (segunda 09:00) ===
+    Esperado: Café Grão Mineiro e Cafeteria do Museu.
+        nome        | distancia_m | aberto 
+--------------------+-------------+--------
+ Café Grão Mineiro  |         124 | t
+ Cafeteria do Museu |         237 | t
+
+
+=== Teste 6: eventos dos próximos 7 dias num raio de 2 km ===
+    Esperado: os 3 eventos do seed.
+            nome             | categoria |   inicio    | distancia_m 
+-----------------------------+-----------+-------------+-------------
+ Exposição Memória da Cidade | Exposição | 05/10 10:00 |         192
+ Samba no Coreto             | Show      | 06/10 20:00 |         602
+ Feira de Artesanato         | Feira     | 07/10 09:00 |          49
+
+
+=== Teste 7: o índice espacial está sendo usado? ===
+    Esperado: aparecer "idx_estabelecimentos_localizacao" no plano.
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_estabelecimentos_localizacao on estabelecimentos
+   Index Cond: (localizacao && _st_expand('0101000020E61000009EEFA7C64BF747C0736891ED7CBF33C0'::geography, '2000'::double precision))
+   Filter: st_dwithin(localizacao, '0101000020E61000009EEFA7C64BF747C0736891ED7CBF33C0'::geography, '2000'::double precision, true)
+
+
+=== Teste 8: regras de integridade (devem FALHAR de propósito) ===
+--- nota 7 (fora de 1 a 5):
+psql:/tmp/04_consultas_teste.sql:76: ERROR:  new row for relation "avaliacoes" violates check constraint "avaliacoes_nota_check"
+DETAIL:  Failing row contains (3, 3, 1, null, 7, null, 2026-10-04 21:16:28.943989+00).
+--- interação sem alvo:
+psql:/tmp/04_consultas_teste.sql:78: ERROR:  new row for relation "interacoes" violates check constraint "interacoes_check"
+DETAIL:  Failing row contains (7, 1, null, null, curtiu, 2026-10-04 21:16:28.944193+00).
+--- e-mail repetido:
+psql:/tmp/04_consultas_teste.sql:80: ERROR:  duplicate key value violates unique constraint "usuarios_email_key"
+DETAIL:  Key (email)=(ana@teste.local) already exists.

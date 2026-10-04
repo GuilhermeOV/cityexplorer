@@ -1,0 +1,101 @@
+-- =====================================================================
+-- CityExplorer — 02_funcoes.sql
+-- Funções do banco usadas pela API
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- esta_aberto(estabelecimento, momento)
+-- Responde se o estabelecimento está aberto num dado momento, no fuso
+-- de Uberaba (America/Sao_Paulo). Trata horários que atravessam a
+-- meia-noite: um bar que abre sábado 18:00 e fecha 02:00 está aberto
+-- no domingo à 01:00 por causa do registro de SÁBADO.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION esta_aberto(p_estabelecimento_id BIGINT,
+                                       p_momento TIMESTAMPTZ DEFAULT now())
+RETURNS BOOLEAN
+LANGUAGE sql STABLE AS $$
+    WITH agora AS (
+        SELECT EXTRACT(DOW FROM (p_momento AT TIME ZONE 'America/Sao_Paulo'))::int AS dia,
+               (p_momento AT TIME ZONE 'America/Sao_Paulo')::time                AS hora
+    )
+    SELECT EXISTS (
+        SELECT 1
+        FROM horarios_funcionamento h, agora a
+        WHERE h.estabelecimento_id = p_estabelecimento_id
+          AND (
+                -- horário normal, no mesmo dia (ex.: 08:00–18:00)
+                (h.abre < h.fecha AND h.dia_semana = a.dia
+                    AND a.hora >= h.abre AND a.hora < h.fecha)
+             OR -- atravessa a meia-noite: parte de hoje (ex.: das 18:00 em diante)
+                (h.abre > h.fecha AND h.dia_semana = a.dia AND a.hora >= h.abre)
+             OR -- atravessa a meia-noite: parte que sobrou de ontem (ex.: até 02:00)
+                (h.abre > h.fecha AND h.dia_semana = (a.dia + 6) % 7 AND a.hora < h.fecha)
+          )
+    );
+$$;
+
+-- ---------------------------------------------------------------------
+-- buscar_estabelecimentos(...)
+-- A "lista fechada de filtros". Na etapa 4, o modelo de linguagem lê o
+-- pedido do usuário e só PREENCHE estes parâmetros; quem consulta o
+-- banco é esta função. Parâmetro NULL = filtro não usado.
+--
+-- Exemplo: "bar pet-friendly perto de praça aberto agora" vira
+--   p_categoria = 'Bar', p_pet_friendly = TRUE,
+--   p_perto_de = 'praca', p_aberto_em = now()
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION buscar_estabelecimentos(
+    p_lat              DOUBLE PRECISION,
+    p_lon              DOUBLE PRECISION,
+    p_raio_m           INTEGER     DEFAULT 2000,
+    p_categoria        TEXT        DEFAULT NULL,
+    p_pet_friendly     BOOLEAN     DEFAULT NULL,
+    p_area_externa     BOOLEAN     DEFAULT NULL,
+    p_wifi             BOOLEAN     DEFAULT NULL,
+    p_acessivel        BOOLEAN     DEFAULT NULL,
+    p_faixa_preco_max  SMALLINT    DEFAULT NULL,
+    p_perto_de         TEXT        DEFAULT NULL,   -- tipo de ponto de interesse
+    p_dist_ponto_m     INTEGER     DEFAULT 300,
+    p_aberto_em        TIMESTAMPTZ DEFAULT NULL,
+    p_limite           INTEGER     DEFAULT 20
+)
+RETURNS TABLE (
+    id            BIGINT,
+    nome          VARCHAR,
+    categoria     VARCHAR,
+    distancia_m   INTEGER,
+    aberto        BOOLEAN,
+    ponto_proximo VARCHAR
+)
+LANGUAGE sql STABLE AS $$
+    WITH origem AS (
+        SELECT ST_SetSRID(ST_MakePoint(p_lon, p_lat), 4326)::geography AS g
+    )
+    SELECT e.id,
+           e.nome,
+           c.nome,
+           ST_Distance(e.localizacao, o.g)::int,
+           esta_aberto(e.id, COALESCE(p_aberto_em, now())),
+           (SELECT pi.nome FROM pontos_interesse pi
+             WHERE p_perto_de IS NOT NULL AND pi.tipo = p_perto_de
+               AND ST_DWithin(pi.localizacao, e.localizacao, p_dist_ponto_m)
+             ORDER BY ST_Distance(pi.localizacao, e.localizacao) LIMIT 1)
+    FROM estabelecimentos e
+    JOIN categorias c ON c.id = e.categoria_id
+    CROSS JOIN origem o
+    WHERE e.ativo
+      AND ST_DWithin(e.localizacao, o.g, p_raio_m)          -- usa o índice GIST
+      AND (p_categoria       IS NULL OR c.nome ILIKE p_categoria)
+      AND (p_pet_friendly    IS NULL OR e.pet_friendly = p_pet_friendly)
+      AND (p_area_externa    IS NULL OR e.area_externa = p_area_externa)
+      AND (p_wifi            IS NULL OR e.wifi         = p_wifi)
+      AND (p_acessivel       IS NULL OR e.acessivel    = p_acessivel)
+      AND (p_faixa_preco_max IS NULL OR e.faixa_preco <= p_faixa_preco_max)
+      AND (p_aberto_em       IS NULL OR esta_aberto(e.id, p_aberto_em))
+      AND (p_perto_de IS NULL OR EXISTS (
+              SELECT 1 FROM pontos_interesse pi
+              WHERE pi.tipo = p_perto_de
+                AND ST_DWithin(pi.localizacao, e.localizacao, p_dist_ponto_m)))
+    ORDER BY ST_Distance(e.localizacao, o.g)
+    LIMIT p_limite;
+$$;
