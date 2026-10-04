@@ -1,0 +1,15 @@
+# Saída do 04_consultas_teste.sql na máquina do autor
+# Windows — PostgreSQL 18.6 + PostGIS 3.6.2 — 04/10/2026
+# (acentos trocados apenas na exibição do console, página de código 850)
+
+=== Teste 1: tudo num raio de 2 km, do mais perto ao mais longe ===
+ Bar da Esquina 30 | Choperia Matinal 107 | Sorveteria Gelato 118 | Café Grão Mineiro 124 | Cafeteria do Museu 237
+ Cantina da Nonna 419 | Bar do Coreto 602 | Restaurante Sabor do Cerrado 838 | Pizzaria Forno a Lenha 857
+ Lanchonete do Parque 1218 | Boteco Vira-Lata 1372                       -> 11 locais, "Bar Longe Demais" excluído
+=== Teste 2: sabado_23h = t | domingo_01h = t | domingo_03h = f
+=== Teste 3: Bar do Coreto | 602 m | aberto | Praça das Mangueiras
+=== Teste 4: Choperia Matinal | 107 m | aberto | Praça Central
+=== Teste 5: Café Grão Mineiro 124 m | Cafeteria do Museu 237 m
+=== Teste 6: Exposição Memória da Cidade 05/10 10:00 | Samba no Coreto 06/10 20:00 | Feira de Artesanato 07/10 09:00
+=== Teste 7: Index Scan using idx_estabelecimentos_localizacao on estabelecimentos
+=== Teste 8: ERRO avaliacoes_nota_check | ERRO interacoes_check | ERRO usuarios_email_key  (falhas esperadas)

@@ -28,7 +28,7 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 
 ## Como criar o banco localmente
 
-Requisitos: PostgreSQL 14+ com a extensão PostGIS 3+.
+Requisitos: PostgreSQL 14+ com a extensão PostGIS 3+ (versões de referência do projeto: PostgreSQL 18 e PostGIS 3.6).
 
 ```bash
 createdb cityexplorer
