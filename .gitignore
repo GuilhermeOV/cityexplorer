@@ -1,0 +1,12 @@
+# dependências
+node_modules/
+# variáveis de ambiente (senhas, chaves de API) — nunca vão para o Git
+.env
+.env.*
+!.env.example
+# builds e sistema
+dist/
+build/
+.expo/
+.DS_Store
+*.log
