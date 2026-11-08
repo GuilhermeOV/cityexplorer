@@ -10,7 +10,7 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 |---|---|---|
 | `backend/` | API REST: regras de negócio, integração com IA e banco | Node.js |
 | `mobile/` | Aplicativo para Android e iOS | React Native |
-| `web/` | Versão web e painel administrativo | React.js |
+| `web/` | Versão web e painel administrativo | React.js + Leaflet (OpenStreetMap) |
 | `database/` | Scripts do banco de dados geoespacial | PostgreSQL + PostGIS |
 | `docs/` | Diagramas e documentação técnica | — |
 
@@ -18,8 +18,8 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 
 - [x] Etapa 0 — Preparação: repositório e estrutura de pastas
 - [x] Etapa 1 — Banco de dados: modelagem, DER, criação das tabelas e consultas geoespaciais
-- [ ] Etapa 2 — API base (CRUD de estabelecimentos e eventos)
-- [ ] Etapa 3 — Frontend base (mapa, lista e filtros)
+- [x] Etapa 2 — API base (busca com filtros validados, detalhes, eventos, CRUD) com testes automáticos
+- [x] Etapa 3 — Frontend web base (mapa, lista, filtros e detalhes); app mobile fica para depois da IA
 - [ ] Etapa 4 — Busca em linguagem natural (LLM + RAG)
 - [ ] Etapa 5 — Recomendação híbrida
 - [ ] Etapa 6 — Geração de roteiros
@@ -39,3 +39,24 @@ psql -d cityexplorer -f database/04_consultas_teste.sql
 ```
 
 Os dados de `03_seed.sql` são **fictícios**, criados apenas para teste. As coordenadas ficam na região central de Uberaba (MG) e são aproximadas.
+
+## Como rodar a API e a tela web (Etapas 2 e 3)
+
+Requisitos: Node.js 20+ e o banco criado como acima.
+
+```bash
+# se o banco foi criado antes da Etapa 2, atualize a função de busca:
+psql -d cityexplorer -f database/02_funcoes.sql
+
+# API (terminal 1)
+cd backend
+cp .env.example .env        # edite e coloque a senha do postgres
+npm install
+npm test                    # 9 testes automáticos
+npm start                   # http://localhost:3000/api/saude
+
+# Tela web (terminal 2)
+cd web
+npm install
+npm run dev                 # abra http://localhost:5173
+```

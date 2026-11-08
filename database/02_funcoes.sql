@@ -36,6 +36,9 @@ $$;
 
 -- ---------------------------------------------------------------------
 -- buscar_estabelecimentos(...)
+-- (Etapa 2: passou a devolver também lat, lon, endereço e faixa de preço,
+--  para o mapa. Como o formato de retorno mudou, a função antiga precisa
+--  ser apagada antes: CREATE OR REPLACE não altera o tipo de retorno.)
 -- A "lista fechada de filtros". Na etapa 4, o modelo de linguagem lê o
 -- pedido do usuário e só PREENCHE estes parâmetros; quem consulta o
 -- banco é esta função. Parâmetro NULL = filtro não usado.
@@ -44,6 +47,8 @@ $$;
 --   p_categoria = 'Bar', p_pet_friendly = TRUE,
 --   p_perto_de = 'praca', p_aberto_em = now()
 -- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS buscar_estabelecimentos(DOUBLE PRECISION, DOUBLE PRECISION, INTEGER, TEXT, BOOLEAN, BOOLEAN, BOOLEAN, BOOLEAN, SMALLINT, TEXT, INTEGER, TIMESTAMPTZ, INTEGER);
+
 CREATE OR REPLACE FUNCTION buscar_estabelecimentos(
     p_lat              DOUBLE PRECISION,
     p_lon              DOUBLE PRECISION,
@@ -63,6 +68,10 @@ RETURNS TABLE (
     id            BIGINT,
     nome          VARCHAR,
     categoria     VARCHAR,
+    lat           DOUBLE PRECISION,
+    lon           DOUBLE PRECISION,
+    endereco      VARCHAR,
+    faixa_preco   SMALLINT,
     distancia_m   INTEGER,
     aberto        BOOLEAN,
     ponto_proximo VARCHAR
@@ -74,6 +83,10 @@ LANGUAGE sql STABLE AS $$
     SELECT e.id,
            e.nome,
            c.nome,
+           ST_Y(e.localizacao::geometry),
+           ST_X(e.localizacao::geometry),
+           e.endereco,
+           e.faixa_preco,
            ST_Distance(e.localizacao, o.g)::int,
            esta_aberto(e.id, COALESCE(p_aberto_em, now())),
            (SELECT pi.nome FROM pontos_interesse pi

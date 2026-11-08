@@ -1,0 +1,21 @@
+// Monta a aplicação Express (separada do server.js para os testes poderem usá-la).
+import express from 'express';
+import cors from 'cors';
+import { rotasEstabelecimentos } from './rotas/estabelecimentos.js';
+import { rotasGerais } from './rotas/outras.js';
+
+export const app = express();
+app.use(cors());              // permite que o front-end (outra porta) chame a API
+app.use(express.json());      // lê corpos de requisição em JSON
+
+app.use('/api/estabelecimentos', rotasEstabelecimentos);
+app.use('/api', rotasGerais);
+
+app.use((_req, res) => res.status(404).json({ erro: 'Rota não encontrada' }));
+
+// Erro inesperado: registra no terminal e devolve mensagem genérica
+// (detalhes internos do banco nunca vão para o usuário).
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ erro: 'Erro interno no servidor' });
+});

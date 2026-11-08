@@ -1,0 +1,29 @@
+digraph Fluxo {
+  graph [rankdir=TB, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.6, ranksep=0.42, newrank=true];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="white", color="#13343b", penwidth=1.4, margin="0.18,0.10"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#13343b", penwidth=1.2, arrowsize=0.8];
+
+  subgraph cluster_cliente { label="Cliente (React.js)"; fontsize=11; fontcolor="#13343b"; style="rounded,dashed"; color="#9fb0ad";
+    u  [label="Usuário monta a frase\n\"um bar, a até 2 km,\naceita pet, perto de praça,\nestá aberto\"", fillcolor="#fdf3cf"];
+    p  [label="Tela converte a frase\nem parâmetros da URL"];
+    t  [label="Mapa (Leaflet) e lista\nexibem os resultados", fillcolor="#fdf3cf"];
+  }
+  subgraph cluster_api { label="API (Node.js + Express)"; fontsize=11; fontcolor="#13343b"; style="rounded,dashed"; color="#9fb0ad";
+    v  [label="Validação:\nlista fechada de filtros", shape=diamond, style="filled", fillcolor="#e7eeec", margin="0.05,0.05"];
+    e  [label="HTTP 400\nfiltro inválido", color="#a23b2a", fontcolor="#a23b2a"];
+    j  [label="Resposta JSON\n(filtros aplicados\n+ resultados)"];
+  }
+  subgraph cluster_db { label="Banco (PostgreSQL + PostGIS)"; fontsize=11; fontcolor="#13343b"; style="rounded,dashed"; color="#9fb0ad";
+    f  [label="buscar_estabelecimentos()\nST_DWithin: raio e praça\nesta_aberto(): horário\níndice espacial GiST"];
+  }
+  ia [label="Etapa 4 (prevista):\npedido em texto livre →\nmodelo de linguagem\npreenche os mesmos filtros", style="rounded,dashed", color="#7d8b88", fontcolor="#5e6e72"];
+
+  u -> p;
+  p -> v [label="GET /api/estabelecimentos/busca"];
+  v -> e [label="não"];
+  v -> f [label="sim\n(consulta\nparametrizada)"];
+  f -> j [label="locais ordenados\npor distância"];
+  j -> t;
+  ia -> v [style=dashed, color="#7d8b88"];
+  {rank=same; v; ia;} {rank=same; f; e;}
+}
