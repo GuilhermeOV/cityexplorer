@@ -19,5 +19,6 @@ export async function executarBusca(f) {
      f.pet_friendly ?? null, f.area_externa ?? null, f.wifi ?? null, f.acessivel ?? null,
      f.preco_max ?? null, f.perto_de ?? null, f.aberto ?? null, f.limite]
   );
-  return rows;
+  // O PostgreSQL devolve BIGINT como texto; a API usa números em todos os ids.
+  return rows.map((r) => ({ ...r, id: Number(r.id) }));
 }

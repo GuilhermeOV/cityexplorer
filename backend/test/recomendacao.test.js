@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { app } from '../src/app.js';
 import { pool, query } from '../src/db.js';
 import { pesos } from '../src/recomendacao.js';
+import { gerarToken } from '../src/auth.js';
 
 let servidor, base;
 const criados = [];
@@ -18,9 +19,14 @@ after(async () => {
   await pool.end();
 });
 
-const get = async (c) => { const r = await fetch(base + c); return { status: r.status, corpo: await r.json() }; };
-const enviar = async (metodo, c, dados) => {
-  const r = await fetch(base + c, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+// Desde a Etapa 7 o usuário vem do token de login.
+const token = (id) => gerarToken({ id, nome: 'teste', papel: 'usuario' });
+const get = async (c, id) => {
+  const r = await fetch(base + c, { headers: id ? { Authorization: `Bearer ${token(id)}` } : {} });
+  return { status: r.status, corpo: await r.json() };
+};
+const enviar = async (metodo, c, dados, id) => {
+  const r = await fetch(base + c, { method: metodo, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token(id)}` }, body: JSON.stringify(dados) });
   return { status: r.status, corpo: await r.json() };
 };
 async function novoUsuario(nome) {
@@ -44,8 +50,8 @@ test('15. pesos do híbrido: colaborativo começa em 0 e cresce com o histórico
 });
 
 test('16. usuários diferentes recebem recomendações diferentes (seed)', async () => {
-  const ana = await get(`/recomendacoes?usuario_id=1&${LOCAL}&limite=3`);     // gosta de bar
-  const bruno = await get(`/recomendacoes?usuario_id=2&${LOCAL}&limite=3`);   // gosta de cafeteria
+  const ana = await get(`/recomendacoes?${LOCAL}&limite=3`, 1);     // gosta de bar
+  const bruno = await get(`/recomendacoes?${LOCAL}&limite=3`, 2);   // gosta de cafeteria
   assert.equal(ana.status, 200);
   assert.equal(ana.corpo.resultados[0].categoria, 'Bar');
   assert.equal(bruno.corpo.resultados[0].categoria, 'Cafeteria');
@@ -54,9 +60,9 @@ test('16. usuários diferentes recebem recomendações diferentes (seed)', async
 
 test('17. cold start: usuário novo só com preferências do cadastro', async () => {
   const id = await novoUsuario('Novo Sorvete');
-  const r = await enviar('PUT', `/usuarios/${id}/preferencias`, { preferencias: [{ categoria_id: await idCategoria('Sorveteria'), peso: 5 }] });
+  const r = await enviar('PUT', '/eu/preferencias', { preferencias: [{ categoria_id: await idCategoria('Sorveteria'), peso: 5 }] }, id);
   assert.equal(r.status, 200);
-  const { corpo } = await get(`/recomendacoes?usuario_id=${id}&${LOCAL}`);
+  const { corpo } = await get(`/recomendacoes?${LOCAL}`, id);
   assert.equal(corpo.historico, 0);
   assert.equal(corpo.pesos.K, 0);                            // sem histórico, sem colaborativo
   assert.equal(corpo.resultados[0].nome, 'Sorveteria Gelato');
@@ -64,9 +70,9 @@ test('17. cold start: usuário novo só com preferências do cadastro', async ()
 
 test('18. colaborativo: quem curtiu o mesmo bar que a Ana recebe o outro bar dela', async () => {
   const id = await novoUsuario('Parecido Ana');
-  const r = await enviar('POST', '/interacoes', { usuario_id: id, estabelecimento_id: await idDe('Bar do Coreto'), tipo: 'curtiu' });
+  const r = await enviar('POST', '/interacoes', { estabelecimento_id: await idDe('Bar do Coreto'), tipo: 'curtiu' }, id);
   assert.equal(r.status, 201);
-  const { corpo } = await get(`/recomendacoes?usuario_id=${id}&${LOCAL}&limite=50`);
+  const { corpo } = await get(`/recomendacoes?${LOCAL}&limite=50`, id);
   const esquina = corpo.resultados.find((x) => x.nome === 'Bar da Esquina');
   assert.ok(esquina.componentes.colaborativo > 0);           // a Ana também curtiu
   const cantina = corpo.resultados.find((x) => x.nome === 'Cantina da Nonna');
@@ -75,9 +81,9 @@ test('18. colaborativo: quem curtiu o mesmo bar que a Ana recebe o outro bar del
             corpo.resultados.findIndex((x) => x.nome === 'Cantina da Nonna'));
 });
 
-test('19. validações: usuário inexistente, parâmetros e interação inválida', async () => {
-  assert.equal((await get(`/recomendacoes?usuario_id=999999&${LOCAL}`)).status, 404);
-  assert.equal((await get('/recomendacoes?usuario_id=1')).status, 400);
-  assert.equal((await enviar('POST', '/interacoes', { usuario_id: 1, estabelecimento_id: 1, tipo: 'hackeou' })).status, 400);
-  assert.equal((await enviar('PUT', '/usuarios/1/preferencias', { preferencias: [{ categoria_id: 1, peso: 9 }] })).status, 400);
+test('19. validações: sem login, parâmetros e interação inválida', async () => {
+  assert.equal((await get(`/recomendacoes?${LOCAL}`)).status, 401);                 // sem token
+  assert.equal((await get('/recomendacoes', 1)).status, 400);
+  assert.equal((await enviar('POST', '/interacoes', { estabelecimento_id: 1, tipo: 'hackeou' }, 1)).status, 400);
+  assert.equal((await enviar('PUT', '/eu/preferencias', { preferencias: [{ categoria_id: 1, peso: 9 }] }, 1)).status, 400);
 });

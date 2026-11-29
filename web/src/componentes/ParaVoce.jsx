@@ -5,16 +5,9 @@ import { distancia } from '../formatar.js';
 // recalculada na hora — dá para ver a recomendação "aprendendo".
 const NOMES = { conteudo: 'Seu gosto', colaborativo: 'Pessoas parecidas', qualidade: 'Avaliações', contexto: 'Perto e aberto' };
 
-export function ParaVoce({ usuarios, usuarioId, setUsuarioId, dados, carregando, erro, selecionar, curtir }) {
+export function ParaVoce({ dados, carregando, erro, selecionar, curtir }) {
   return (
     <div className="paravoce">
-      <label className="quem">
-        Usando como{' '}
-        <select value={usuarioId ?? ''} onChange={(e) => setUsuarioId(Number(e.target.value))}>
-          {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
-        </select>
-        <span className="quem-nota">(até a Etapa 7, a tela escolhe o usuário de teste; depois virá o login)</span>
-      </label>
 
       {erro && <p className="aviso erro" role="alert">{erro}</p>}
       {dados && (

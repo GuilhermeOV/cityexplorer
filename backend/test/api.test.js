@@ -6,6 +6,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { app } from '../src/app.js';
 import { pool, query } from '../src/db.js';
+import { gerarToken } from '../src/auth.js';
 
 let servidor, base, eventoTesteId;
 const PONTO = 'lat=-19.7480&lon=-47.9320';
@@ -34,8 +35,11 @@ after(async () => {
 });
 
 const get = async (caminho) => { const r = await fetch(base + caminho); return { status: r.status, corpo: await r.json() }; };
+// Desde a Etapa 7, cadastrar exige login de responsável: os testes usam o token do "Dono Teste".
+let tokenDono;
 const enviar = async (metodo, caminho, dados) => {
-  const r = await fetch(base + caminho, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+  tokenDono ??= gerarToken((await query("SELECT id, nome, papel FROM usuarios WHERE email = 'dono@teste.local'")).rows[0]);
+  const r = await fetch(base + caminho, { method: metodo, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenDono}` }, body: JSON.stringify(dados) });
   return { status: r.status, corpo: r.status === 204 ? null : await r.json() };
 };
 

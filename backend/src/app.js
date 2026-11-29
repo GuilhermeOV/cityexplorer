@@ -6,12 +6,16 @@ import { rotasGerais } from './rotas/outras.js';
 import { rotasBuscaNatural } from './rotas/buscaNatural.js';
 import { rotasRecomendacao } from './rotas/recomendacoes.js';
 import { rotasRoteiro } from './rotas/roteiros.js';
+import { rotasAuth } from './rotas/auth.js';
+import { rotasEventosAdmin } from './rotas/eventosAdmin.js';
 
 export const app = express();
 app.use(cors());              // permite que o front-end (outra porta) chame a API
 app.use(express.json());      // lê corpos de requisição em JSON
 
+app.use('/api/auth', rotasAuth);
 app.use('/api/estabelecimentos', rotasEstabelecimentos);
+app.use('/api/eventos', rotasEventosAdmin);
 app.use('/api/busca-natural', rotasBuscaNatural);
 app.use('/api/roteiros', rotasRoteiro);
 app.use('/api', rotasRecomendacao);

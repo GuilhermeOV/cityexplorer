@@ -1,6 +1,6 @@
 {
   "name": "cityexplorer-backend",
-  "version": "0.4.0",
+  "version": "0.7.0",
   "description": "API REST do CityExplorer",
   "type": "module",
   "main": "src/server.js",
@@ -12,9 +12,11 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",
+    "bcryptjs": "3.0.3",
     "cors": "2.8.5",
     "dotenv": "16.4.7",
     "express": "4.22.3",
+    "jsonwebtoken": "9.0.3",
     "pg": "8.13.1",
     "zod": "4.6.7"
   },

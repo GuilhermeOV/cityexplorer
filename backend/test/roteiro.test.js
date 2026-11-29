@@ -8,13 +8,17 @@ process.env.IA_MODO = 'regras';
 const { app } = await import('../src/app.js');
 const { pool, query } = await import('../src/db.js');
 const { minutosAPe } = await import('../src/roteiro.js');
+const { gerarToken } = await import('../src/auth.js');
 
 let servidor, base;
 before(() => { servidor = app.listen(0); base = `http://localhost:${servidor.address().port}/api`; });
 after(async () => { servidor.close(); await pool.end(); });
 
-const gerar = async (dados) => {
-  const r = await fetch(`${base}/roteiros`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+// O usuário vem do token (Etapa 7); usuario_id nos dados só escolhe de quem é o token.
+const gerar = async ({ usuario_id, ...dados }) => {
+  const headers = { 'Content-Type': 'application/json' };
+  if (usuario_id) headers.Authorization = `Bearer ${gerarToken({ id: usuario_id, nome: 't', papel: 'usuario' })}`;
+  const r = await fetch(`${base}/roteiros`, { method: 'POST', headers, body: JSON.stringify(dados) });
   return { status: r.status, corpo: await r.json() };
 };
 const CENTRO = { lat: -19.748, lon: -47.932 };
@@ -63,5 +67,5 @@ test('24. madrugada de segunda: nada aberto → roteiro vazio com explicação; 
   assert.equal(vazio.corpo.paradas.length, 0);
   assert.match(vazio.corpo.texto.introducao, /Não encontrei/);
   assert.equal((await gerar({ usuario_id: 1, ...CENTRO, duracao_min: 10 })).status, 400);
-  assert.equal((await gerar({ usuario_id: 999999, ...CENTRO, duracao_min: 120 })).status, 404);
+  assert.equal((await gerar({ ...CENTRO, duracao_min: 120 })).status, 401);   // sem login
 });

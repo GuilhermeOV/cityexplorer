@@ -12,7 +12,7 @@ function agoraArredondado() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-export function Roteiro({ usuarios, usuarioId, setUsuarioId, gerar, roteiro, carregando, erro, selecionar }) {
+export function Roteiro({ gerar, roteiro, carregando, erro, selecionar }) {
   const [inicio, setInicio] = useState(agoraArredondado);
   const [duracao, setDuracao] = useState(180);
   const [paradas, setParadas] = useState(4);
@@ -23,11 +23,6 @@ export function Roteiro({ usuarios, usuarioId, setUsuarioId, gerar, roteiro, car
   return (
     <div className="roteiro">
       <form className="roteiro-form" onSubmit={enviar}>
-        <label>Para
-          <select value={usuarioId ?? ''} onChange={(e) => setUsuarioId(Number(e.target.value))}>
-            {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
-          </select>
-        </label>
         <label>Começando
           <input type="datetime-local" value={inicio} onChange={(e) => setInicio(e.target.value)} required />
         </label>
@@ -36,12 +31,12 @@ export function Roteiro({ usuarios, usuarioId, setUsuarioId, gerar, roteiro, car
             {[60, 120, 180, 240, 360].map((m) => <option key={m} value={m}>{m / 60} h</option>)}
           </select>
         </label>
-        <label>Paradas
+        <label className="largo">Paradas
           <select value={paradas} onChange={(e) => setParadas(Number(e.target.value))}>
             {[2, 3, 4, 5].map((n) => <option key={n} value={n}>até {n}</option>)}
           </select>
         </label>
-        <button type="submit" disabled={carregando || !usuarioId}>{carregando ? 'Montando roteiro…' : 'Montar roteiro'}</button>
+        <button type="submit" disabled={carregando}>{carregando ? 'Montando roteiro…' : 'Montar roteiro'}</button>
       </form>
 
       {erro && <p className="aviso erro" role="alert">{erro}</p>}

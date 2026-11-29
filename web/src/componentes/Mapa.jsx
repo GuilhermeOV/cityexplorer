@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 
 // Centraliza o mapa no lugar escolhido ou enquadra o raio de busca.
 function Enquadrar({ origem, raio, selecionado, rota }) {
@@ -19,7 +19,13 @@ function Enquadrar({ origem, raio, selecionado, rota }) {
   return null;
 }
 
-export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecionar, rota }) {
+// Painel (Etapa 7): clique no mapa marca a posição do local em edição.
+function Clique({ aoClicar }) {
+  useMapEvents({ click: (e) => aoClicar?.(e.latlng.lat, e.latlng.lng) });
+  return null;
+}
+
+export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecionar, rota, aoClicar, marcador }) {
   const selecionado = resultados?.find((r) => r.id === selecionadoId);
   return (
     <MapContainer center={[origem.lat, origem.lon]} zoom={15} className="mapa" aria-label="Mapa com os resultados">
@@ -28,6 +34,7 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <Enquadrar origem={origem} raio={raio} selecionado={selecionado} rota={rota} />
+      <Clique aoClicar={aoClicar} />
       <Circle center={[origem.lat, origem.lon]} radius={raio} pathOptions={{ className: 'raio' }} />
 
       {pontos.map((p) => (
@@ -48,6 +55,12 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
           <Tooltip direction="top" offset={[0, -8]} permanent={!!r.ordem}>{r.ordem ? `${r.ordem}. ${r.nome}` : r.nome}</Tooltip>
         </CircleMarker>
       ))}
+
+      {marcador && (
+        <CircleMarker center={[marcador.lat, marcador.lon]} radius={10} pathOptions={{ className: 'marcador' }}>
+          <Tooltip permanent direction="top" offset={[0, -10]}>Posição do local</Tooltip>
+        </CircleMarker>
+      )}
 
       <CircleMarker center={[origem.lat, origem.lon]} radius={7} pathOptions={{ className: 'origem' }}>
         <Tooltip>Você está aqui</Tooltip>

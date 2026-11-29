@@ -23,7 +23,7 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 - [x] Etapa 4 — Busca em linguagem natural (LLM com saída estruturada + reserva por regras)
 - [x] Etapa 5 — Recomendação híbrida ponderada (conteúdo + colaborativa + qualidade + contexto)
 - [x] Etapa 6 — Geração de roteiros (heurística gulosa do problema de orientação + texto pela IA)
-- [ ] Etapa 7 — Painel administrativo
+- [x] Etapa 7 — Login (bcrypt + JWT) e painel administrativo (locais, horários e eventos)
 - [ ] Etapa 8 — Testes e validação
 
 ## Como criar o banco localmente
@@ -36,6 +36,7 @@ psql -d cityexplorer -f database/01_schema.sql
 psql -d cityexplorer -f database/02_funcoes.sql
 psql -d cityexplorer -f database/03_seed.sql
 psql -d cityexplorer -f database/04_consultas_teste.sql
+psql -d cityexplorer -f database/05_autenticacao.sql   # senhas de teste (Etapa 7)
 ```
 
 Os dados de `03_seed.sql` são **fictícios**, criados apenas para teste. As coordenadas ficam na região central de Uberaba (MG) e são aproximadas.
@@ -52,7 +53,7 @@ psql -d cityexplorer -f database/02_funcoes.sql
 cd backend
 cp .env.example .env        # edite e coloque a senha do postgres
 npm install
-npm test                    # 24 testes automáticos (sem gastar créditos de IA)
+npm test                    # 28 testes automáticos (sem gastar créditos de IA)
 npm run avaliar             # avalia a busca em linguagem natural (20 pedidos)
 npm start                   # http://localhost:3000/api/saude
 
@@ -89,3 +90,16 @@ O peso colaborativo cresce até 10 interações do usuário: é assim que o sist
 2. O PostGIS calcula a distância entre todos eles; a caminhada é estimada a 4,5 km/h com fator 1,3 para as ruas.
 3. Uma heurística gulosa escolhe, a cada passo, o lugar de melhor "nota ÷ custo da caminhada" que esteja aberto na chegada e na saída (função `esta_aberto` do banco) e caiba no tempo restante, com no máximo uma refeição e penalidade para categorias repetidas.
 4. O modelo de linguagem só **escreve** o texto do roteiro com os dados das paradas escolhidas (RAG). A resposta é conferida: se citar paradas diferentes das planejadas, é descartada e entra um texto automático.
+
+## Login e painel administrativo (Etapa 7)
+
+- Senhas guardadas só como hash **bcrypt**; o login devolve um **token JWT** (8 horas) assinado com `JWT_SECRET` do `backend/.env`.
+- Perfis: **usuário** (busca, recomendações e roteiros), **responsável** (painel: cadastra e edita os próprios locais, horários e eventos) e **administrador** (edita tudo). Ninguém se cadastra como administrador pela API.
+- Recomendações, curtidas, preferências e roteiros usam o usuário do token, nunca um id enviado pela tela.
+- Contas de teste (senha `teste123`, criada por `05_autenticacao.sql`): `ana@teste.local`, `bruno@teste.local`, `carla@teste.local` (usuários), `dono@teste.local` (responsável pelo Bar do Coreto) e `admin@teste.local`.
+
+| Rota | Quem pode |
+|---|---|
+| `POST /api/auth/cadastro`, `POST /api/auth/login` | qualquer pessoa |
+| `GET /api/recomendacoes`, `POST /api/interacoes`, `GET/PUT /api/eu/preferencias`, `POST /api/roteiros` | logado |
+| `GET /api/estabelecimentos/meus`, `POST/PUT/DELETE /api/estabelecimentos`, `PUT /api/estabelecimentos/:id/horarios`, `GET /api/eventos/meus`, `POST/PUT/DELETE /api/eventos` | responsável (só os seus) e administrador |

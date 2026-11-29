@@ -35,6 +35,44 @@ button, select, input { font: inherit; color: inherit; }
 .abas button { flex: 1; font-size: 14px; border: 1.5px solid var(--tinta); background: transparent; color: var(--tinta); border-radius: 10px; padding: 7px; font-weight: 600; cursor: pointer; }
 .abas button[aria-pressed='true'] { background: var(--tinta); color: #fff; }
 
+/* Sessão, login e painel (Etapa 7) */
+.topo-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sessao { font-size: 14px; color: var(--suave); }
+.pedir-login { margin: 16px 10px; background: #fff; border-radius: 10px; padding: 14px; border-left: 4px solid var(--ipe); }
+.pedir-login p { margin: 0 0 10px; }
+.botao { border: 0; border-radius: 10px; padding: 9px 16px; background: var(--tinta); color: #fff; font-weight: 600; cursor: pointer; }
+.botao:disabled { opacity: 0.55; cursor: default; }
+.botao.pequeno { padding: 5px 12px; font-size: 13px; }
+.aviso.ok { color: var(--verde); font-weight: 600; }
+.fundo-modal { position: fixed; inset: 0; z-index: 2000; background: rgba(19, 52, 59, 0.45); display: grid; place-items: center; padding: 16px; }
+.modal { position: relative; background: var(--papel); border-radius: 14px; padding: 22px; width: min(440px, 100%); max-height: 92vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.25); }
+.modal h2 { font-family: var(--titulo); font-weight: 800; color: var(--tinta); margin: 0 0 12px; font-size: 22px; }
+.fechar { position: absolute; right: 12px; top: 8px; border: 0; background: none; font-size: 26px; color: var(--suave); cursor: pointer; }
+.abas-modal { padding: 0 0 12px; }
+.form-entrar, .form-admin { display: grid; gap: 10px; }
+.form-entrar label, .form-admin label { display: grid; gap: 3px; font-size: 13px; color: var(--suave); }
+.form-entrar input, .form-admin input, .form-admin select, .form-admin textarea {
+  border: 1px solid var(--linha); border-radius: 8px; padding: 7px 10px; background: #fff; color: var(--texto); font-size: 15px; }
+.form-entrar fieldset, .form-admin fieldset { border: 1px solid var(--linha); border-radius: 10px; padding: 8px 12px 12px; display: grid; gap: 6px; }
+.form-entrar legend, .form-admin legend { font-size: 13px; color: var(--suave); padding: 0 4px; }
+.form-entrar label.opcao, .form-admin label.opcao { display: flex; align-items: center; gap: 6px; color: var(--texto); font-size: 14px; }
+.painel-admin { margin: 0 10px; }
+.painel-admin h3 { font-family: var(--titulo); font-weight: 700; color: var(--tinta); margin: 12px 0 6px; font-size: 17px; }
+.cab-secao { display: flex; justify-content: space-between; align-items: center; }
+.lista-admin { list-style: none; padding: 0; margin: 0; }
+.lista-admin li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linha); }
+.lista-admin li span { display: grid; }
+.lista-admin small { color: var(--suave); }
+.lista-admin .vazio { display: block; color: var(--suave); font-size: 14px; }
+.link.perigo { color: var(--erro); }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.acoes { display: flex; gap: 16px; align-items: center; }
+.horarios-edit { margin-top: 8px; }
+.linha-hora { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.linha-hora input[type='time'] { padding: 4px 6px; font-size: 14px; }
+.linha-hora input:disabled { opacity: 0.4; }
+.roteiro-form .largo { grid-column: 1 / -1; }
+
 /* Roteiro (Etapa 6) */
 .roteiro-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin: 6px 10px 10px; font-size: 13px; color: var(--suave); }
 .roteiro-form label { display: flex; flex-direction: column; gap: 2px; }
@@ -50,6 +88,7 @@ button, select, input { font: inherit; color: inherit; }
 .parada-cab { margin-bottom: 2px !important; }
 .parada-cab .link { font-weight: 600; font-size: 15px; }
 .parada-pe { color: var(--suave); font-size: 13px; }
+.marcador { stroke: var(--tinta); stroke-width: 3; fill: var(--erro); fill-opacity: 0.9; }
 .rota { stroke: var(--tinta); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; fill: none; }
 
 /* Para você */

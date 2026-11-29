@@ -2,14 +2,29 @@
 // para http://localhost:3000.
 const BASE = import.meta.env.VITE_API_URL ?? '/api';
 
-async function pedir(caminho, opcoes) {
-  const r = await fetch(BASE + caminho, opcoes);
-  const corpo = await r.json().catch(() => ({}));
+// ----- Sessão (Etapa 7) -----
+// O token de login fica no navegador para a pessoa não precisar entrar de
+// novo ao recarregar a página. Ele vence em 8 horas.
+const CHAVE = 'cityexplorer.token';
+let token = null;
+try { token = localStorage.getItem(CHAVE); } catch { /* navegador sem armazenamento: só não lembra o login */ }
+export function guardarToken(t) {
+  token = t;
+  try { if (t) localStorage.setItem(CHAVE, t); else localStorage.removeItem(CHAVE); } catch { /* idem */ }
+}
+export const temToken = () => !!token;
+
+async function pedir(caminho, { metodo = 'GET', corpo } = {}) {
+  const headers = {};
+  if (corpo !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const r = await fetch(BASE + caminho, { method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo) });
+  const dados = r.status === 204 ? {} : await r.json().catch(() => ({}));
   if (!r.ok) {
-    const msg = corpo.detalhes?.join('; ') || corpo.erro || `Erro ${r.status}`;
-    throw new Error(msg);
+    if (r.status === 401 && token) { guardarToken(null); window.dispatchEvent(new Event('sessao-expirada')); }
+    throw new Error(dados.detalhes?.join('; ') || dados.erro || `Erro ${r.status}`);
   }
-  return corpo;
+  return dados;
 }
 
 // Converte o estado da tela nos parâmetros que a API entende.
@@ -27,22 +42,33 @@ export const buscarLugares = (origem, filtros) => pedir(`/estabelecimentos/busca
 export const buscarDetalhes = (id) => pedir(`/estabelecimentos/${id}`);
 export const buscarCategorias = () => pedir('/categorias');
 export const buscarPontos = (o, raio) => pedir(`/pontos-interesse?lat=${o.lat}&lon=${o.lon}&raio=${raio}`);
-export const buscaNatural = (texto, origem, raio) => pedir('/busca-natural', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ texto, lat: origem.lat, lon: origem.lon, raio }),
-});
+export const buscaNatural = (texto, origem, raio) =>
+  pedir('/busca-natural', { metodo: 'POST', corpo: { texto, lat: origem.lat, lon: origem.lon, raio } });
 
-// Recomendação (Etapa 5)
-export const listarUsuarios = () => pedir('/usuarios');
-export const buscarRecomendacoes = (usuarioId, origem, raio = 5000) =>
-  pedir(`/recomendacoes?usuario_id=${usuarioId}&lat=${origem.lat}&lon=${origem.lon}&raio=${raio}&limite=10`);
-export const registrarInteracao = (usuarioId, estabelecimentoId, tipo) => pedir('/interacoes', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ usuario_id: usuarioId, estabelecimento_id: estabelecimentoId, tipo }),
-});
+// Login e cadastro (Etapa 7)
+export const entrar = (email, senha) => pedir('/auth/login', { metodo: 'POST', corpo: { email, senha } });
+export const cadastrar = (dados) => pedir('/auth/cadastro', { metodo: 'POST', corpo: dados });
+export const quemSouEu = () => pedir('/auth/eu');
+
+// Recomendação (Etapa 5) — o usuário vem do token
+export const buscarRecomendacoes = (origem, raio = 5000) =>
+  pedir(`/recomendacoes?lat=${origem.lat}&lon=${origem.lon}&raio=${raio}&limite=10`);
+export const registrarInteracao = (estabelecimentoId, tipo) =>
+  pedir('/interacoes', { metodo: 'POST', corpo: { estabelecimento_id: estabelecimentoId, tipo } });
 
 // Roteiros (Etapa 6)
-export const gerarRoteiro = (usuarioId, origem, opcoes) => pedir('/roteiros', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ usuario_id: usuarioId, lat: origem.lat, lon: origem.lon, ...opcoes }),
-});
+export const gerarRoteiro = (origem, opcoes) =>
+  pedir('/roteiros', { metodo: 'POST', corpo: { lat: origem.lat, lon: origem.lon, ...opcoes } });
+
+// Painel administrativo (Etapa 7)
+export const meusLocais = () => pedir('/estabelecimentos/meus');
+export const salvarLocal = (id, dados) => (id
+  ? pedir(`/estabelecimentos/${id}`, { metodo: 'PUT', corpo: dados })
+  : pedir('/estabelecimentos', { metodo: 'POST', corpo: dados }));
+export const excluirLocal = (id) => pedir(`/estabelecimentos/${id}`, { metodo: 'DELETE' });
+export const salvarHorarios = (id, horarios) => pedir(`/estabelecimentos/${id}/horarios`, { metodo: 'PUT', corpo: { horarios } });
+export const meusEventos = () => pedir('/eventos/meus');
+export const salvarEvento = (id, dados) => (id
+  ? pedir(`/eventos/${id}`, { metodo: 'PUT', corpo: dados })
+  : pedir('/eventos', { metodo: 'POST', corpo: dados }));
+export const excluirEvento = (id) => pedir(`/eventos/${id}`, { metodo: 'DELETE' });
