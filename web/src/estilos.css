@@ -30,6 +30,18 @@ button, select, input { font: inherit; color: inherit; }
 .partida { margin: 2px 0 0; color: var(--suave); font-size: 14px; }
 .link { background: none; border: 0; padding: 0; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+/* Busca em linguagem natural (Etapa 4) */
+.natural { padding: 6px 24px 14px; border-bottom: 1px solid var(--linha); }
+.natural-rotulo { display: block; font-size: 13px; font-weight: 600; color: var(--suave); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.natural-linha { display: flex; gap: 8px; }
+.natural-linha input { flex: 1; min-width: 0; border: 1.5px solid var(--tinta); border-radius: 10px; padding: 9px 12px; background: #fff; }
+.natural-linha button { border: 0; border-radius: 10px; padding: 9px 16px; background: var(--tinta); color: #fff; font-weight: 600; cursor: pointer; }
+.natural-linha button:disabled { opacity: 0.55; cursor: default; }
+.natural-exemplos { margin: 8px 0 0; font-size: 13px; color: var(--suave); }
+.natural-retorno { margin-top: 10px; background: #fff; border-left: 4px solid var(--ipe); border-radius: 6px; padding: 8px 12px; }
+.natural-retorno p { margin: 0; }
+.natural-nota { font-size: 13px; color: var(--suave); margin-top: 4px !important; }
+
 /* A frase de busca: o elemento principal da tela */
 .frase { padding: 14px 24px 18px; border-bottom: 1px solid var(--linha); }
 .frase-texto { font-family: var(--titulo); font-weight: 600; font-size: 23px; line-height: 1.45; color: var(--tinta); margin: 0 0 12px; letter-spacing: -0.01em; }

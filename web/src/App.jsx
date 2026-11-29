@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { buscarCategorias, buscarLugares, buscarPontos } from './api.js';
+import { buscarCategorias, buscarLugares, buscarPontos, buscaNatural } from './api.js';
+import { BuscaNatural } from './componentes/BuscaNatural.jsx';
 import { FraseBusca } from './componentes/FraseBusca.jsx';
 import { Lista } from './componentes/Lista.jsx';
 import { Detalhes } from './componentes/Detalhes.jsx';
@@ -10,8 +11,15 @@ const CENTRO = { lat: -19.748, lon: -47.932, rotulo: 'Centro de Uberaba' };
 
 const FILTROS_INICIAIS = {
   categoria: '', raio: 2000, pet_friendly: false, area_externa: false, wifi: false,
-  acessivel: false, perto_praca: false, aberto: false, momento: '',
+  acessivel: false, perto_de: '', preco_max: 0, aberto: false, momento: '',
 };
+
+// ISO -> valor do campo <input type="datetime-local"> (hora local do navegador)
+function paraCampoDataHora(iso) {
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 
 export default function App() {
   const [origem, setOrigem] = useState(CENTRO);
@@ -43,7 +51,32 @@ export default function App() {
     return () => clearTimeout(t);
   }, [origem, filtros]);
 
-  const mudar = (parcial) => { setFiltros((f) => ({ ...f, ...parcial })); setSelecionadoId(null); };
+  const [natural, setNatural] = useState(null);           // retorno da busca em linguagem natural
+  const [interpretando, setInterpretando] = useState(false);
+
+  const mudar = (parcial) => { setFiltros((f) => ({ ...f, ...parcial })); setSelecionadoId(null); setNatural(null); };
+
+  // Busca em linguagem natural: a API devolve os filtros entendidos e a tela
+  // preenche a frase com eles (a lista de resultados vem da mesma busca).
+  const interpretarTexto = async (texto) => {
+    setInterpretando(true);
+    try {
+      const r = await buscaNatural(texto, origem, filtros.raio);
+      const f = r.filtros_aplicados;
+      const agora = r.interpretacao.filtros.aberto === 'agora';
+      setFiltros({
+        ...FILTROS_INICIAIS,
+        categoria: f.categoria ?? '', raio: f.raio,
+        pet_friendly: !!f.pet_friendly, area_externa: !!f.area_externa, wifi: !!f.wifi, acessivel: !!f.acessivel,
+        perto_de: f.perto_de ?? '', preco_max: f.preco_max ?? 0,
+        aberto: !!f.aberto, momento: f.aberto && !agora ? paraCampoDataHora(f.aberto) : '',
+      });
+      setSelecionadoId(null);
+      setNatural(r);
+    } catch (e) {
+      setNatural({ erro: e.message });
+    } finally { setInterpretando(false); }
+  };
 
   const usarMinhaLocalizacao = () => {
     if (!navigator.geolocation) { setAvisoLocal('Este navegador não informa a localização.'); return; }
@@ -67,6 +100,7 @@ export default function App() {
           {avisoLocal && <p className="aviso">{avisoLocal}</p>}
         </header>
 
+        <BuscaNatural aoInterpretar={interpretarTexto} carregando={interpretando} retorno={natural} />
         <FraseBusca filtros={filtros} categorias={categorias} mudar={mudar} />
 
         <div className="resultados">

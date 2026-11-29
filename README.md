@@ -20,7 +20,7 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 - [x] Etapa 1 — Banco de dados: modelagem, DER, criação das tabelas e consultas geoespaciais
 - [x] Etapa 2 — API base (busca com filtros validados, detalhes, eventos, CRUD) com testes automáticos
 - [x] Etapa 3 — Frontend web base (mapa, lista, filtros e detalhes); app mobile fica para depois da IA
-- [ ] Etapa 4 — Busca em linguagem natural (LLM + RAG)
+- [x] Etapa 4 — Busca em linguagem natural (LLM com saída estruturada + reserva por regras)
 - [ ] Etapa 5 — Recomendação híbrida
 - [ ] Etapa 6 — Geração de roteiros
 - [ ] Etapa 7 — Painel administrativo
@@ -52,7 +52,8 @@ psql -d cityexplorer -f database/02_funcoes.sql
 cd backend
 cp .env.example .env        # edite e coloque a senha do postgres
 npm install
-npm test                    # 9 testes automáticos
+npm test                    # 14 testes automáticos (sem gastar créditos de IA)
+npm run avaliar             # avalia a busca em linguagem natural (20 pedidos)
 npm start                   # http://localhost:3000/api/saude
 
 # Tela web (terminal 2)
@@ -60,3 +61,9 @@ cd web
 npm install
 npm run dev                 # abra http://localhost:5173
 ```
+
+## Busca em linguagem natural (Etapa 4)
+
+`POST /api/busca-natural` com `{ "texto": "bar que aceite pet perto de praça aberto agora", "lat": -19.748, "lon": -47.932 }`.
+
+O texto é convertido em filtros pelo modelo de linguagem (Claude Haiku, via API da Anthropic, com saída estruturada). Os filtros passam pela mesma validação da busca comum e só então vão ao banco: a IA nunca escreve SQL nem inventa lugares. Sem `ANTHROPIC_API_KEY` no `backend/.env`, ou se a chamada falhar, um interpretador por palavras-chave assume, e a busca continua funcionando.

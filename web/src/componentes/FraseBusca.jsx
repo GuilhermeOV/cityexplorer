@@ -8,12 +8,18 @@ const CONDICOES = [
   ['area_externa', 'tem área externa'],
   ['wifi', 'tem Wi-Fi'],
   ['acessivel', 'é acessível'],
-  ['perto_praca', 'fica perto de praça'],
+  ['preco_max', 'é em conta'],
   ['aberto', 'está aberto'],
 ];
 
+const NOMES_PONTO = { praca: 'praça', parque: 'parque', museu: 'museu', igreja: 'igreja', monumento: 'monumento', outro: 'ponto turístico' };
+
 export function FraseBusca({ filtros, categorias, mudar }) {
-  const alternar = (chave) => mudar({ [chave]: !filtros[chave] });
+  // preco_max guarda o número da faixa (2 = em conta); os demais são true/false.
+  const alternar = (chave) => mudar({ [chave]: chave === 'preco_max' ? (filtros.preco_max ? 0 : 2) : !filtros[chave] });
+  // A IA pode pedir uma distância fora da lista (ex.: 3 km); ela entra na lista.
+  const raios = RAIOS.includes(filtros.raio) ? RAIOS : [...RAIOS, filtros.raio].sort((a, b) => a - b);
+  const ponto = filtros.perto_de || 'praca';
 
   return (
     <section className="frase" aria-label="O que você procura">
@@ -30,7 +36,7 @@ export function FraseBusca({ filtros, categorias, mudar }) {
         <label className="lacuna">
           <span className="sr">Distância máxima</span>
           <select value={filtros.raio} onChange={(e) => mudar({ raio: Number(e.target.value) })}>
-            {RAIOS.map((r) => <option key={r} value={r}>{r < 1000 ? `${r} m` : `${r / 1000} km`}</option>)}
+            {raios.map((r) => <option key={r} value={r}>{r < 1000 ? `${r} m` : `${r / 1000} km`}</option>)}
           </select>
         </label>{' '}
         daqui, que…
@@ -38,10 +44,14 @@ export function FraseBusca({ filtros, categorias, mudar }) {
 
       <div className="condicoes" role="group" aria-label="Condições">
         {CONDICOES.map(([chave, texto]) => (
-          <button key={chave} type="button" className="condicao" aria-pressed={filtros[chave]} onClick={() => alternar(chave)}>
+          <button key={chave} type="button" className="condicao" aria-pressed={!!filtros[chave]} onClick={() => alternar(chave)}>
             {texto}
           </button>
         ))}
+        <button type="button" className="condicao" aria-pressed={!!filtros.perto_de}
+                onClick={() => mudar({ perto_de: filtros.perto_de ? '' : 'praca' })}>
+          fica perto de {NOMES_PONTO[ponto]}
+        </button>
       </div>
 
       {filtros.aberto && (
