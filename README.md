@@ -22,7 +22,7 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 - [x] Etapa 3 — Frontend web base (mapa, lista, filtros e detalhes); app mobile fica para depois da IA
 - [x] Etapa 4 — Busca em linguagem natural (LLM com saída estruturada + reserva por regras)
 - [x] Etapa 5 — Recomendação híbrida ponderada (conteúdo + colaborativa + qualidade + contexto)
-- [ ] Etapa 6 — Geração de roteiros
+- [x] Etapa 6 — Geração de roteiros (heurística gulosa do problema de orientação + texto pela IA)
 - [ ] Etapa 7 — Painel administrativo
 - [ ] Etapa 8 — Testes e validação
 
@@ -52,7 +52,7 @@ psql -d cityexplorer -f database/02_funcoes.sql
 cd backend
 cp .env.example .env        # edite e coloque a senha do postgres
 npm install
-npm test                    # 19 testes automáticos (sem gastar créditos de IA)
+npm test                    # 24 testes automáticos (sem gastar créditos de IA)
 npm run avaliar             # avalia a busca em linguagem natural (20 pedidos)
 npm start                   # http://localhost:3000/api/saude
 
@@ -80,3 +80,12 @@ O texto é convertido em filtros pelo modelo de linguagem (Claude Haiku, via API
 | Contexto | distância e se está aberto agora | 0,30 → 0,20 |
 
 O peso colaborativo cresce até 10 interações do usuário: é assim que o sistema trata o cold start. `POST /api/interacoes` registra curtidas e visualizações, e `PUT /api/usuarios/:id/preferencias` grava as preferências do cadastro. Na tela web, a aba **Para você** mostra as recomendações e permite curtir.
+
+## Roteiros (Etapa 6)
+
+`POST /api/roteiros` com `{ "usuario_id": 1, "lat": -19.748, "lon": -47.932, "inicio": "2026-12-05T19:00:00-03:00", "duracao_min": 180, "max_paradas": 4 }`.
+
+1. A recomendação (Etapa 5) dá uma nota a cada lugar num raio de 3 km.
+2. O PostGIS calcula a distância entre todos eles; a caminhada é estimada a 4,5 km/h com fator 1,3 para as ruas.
+3. Uma heurística gulosa escolhe, a cada passo, o lugar de melhor "nota ÷ custo da caminhada" que esteja aberto na chegada e na saída (função `esta_aberto` do banco) e caiba no tempo restante, com no máximo uma refeição e penalidade para categorias repetidas.
+4. O modelo de linguagem só **escreve** o texto do roteiro com os dados das paradas escolhidas (RAG). A resposta é conferida: se citar paradas diferentes das planejadas, é descartada e entra um texto automático.

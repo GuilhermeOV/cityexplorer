@@ -32,8 +32,25 @@ button, select, input { font: inherit; color: inherit; }
 
 /* Abas Buscar / Para você (Etapa 5) */
 .abas { display: flex; gap: 4px; padding: 4px 24px 10px; }
-.abas button { flex: 1; border: 1.5px solid var(--tinta); background: transparent; color: var(--tinta); border-radius: 10px; padding: 7px; font-weight: 600; cursor: pointer; }
+.abas button { flex: 1; font-size: 14px; border: 1.5px solid var(--tinta); background: transparent; color: var(--tinta); border-radius: 10px; padding: 7px; font-weight: 600; cursor: pointer; }
 .abas button[aria-pressed='true'] { background: var(--tinta); color: #fff; }
+
+/* Roteiro (Etapa 6) */
+.roteiro-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin: 6px 10px 10px; font-size: 13px; color: var(--suave); }
+.roteiro-form label { display: flex; flex-direction: column; gap: 2px; }
+.roteiro-form select, .roteiro-form input { border: 1px solid var(--linha); border-radius: 6px; padding: 5px 8px; background: #fff; color: var(--texto); font-size: 14px; }
+.roteiro-form button { grid-column: 1 / -1; border: 0; border-radius: 10px; padding: 9px; background: var(--tinta); color: #fff; font-weight: 600; cursor: pointer; }
+.roteiro-form button:disabled { opacity: 0.55; }
+.roteiro-texto { margin: 4px 10px; }
+.roteiro-texto h2 { font-family: var(--titulo); font-weight: 800; font-size: 21px; color: var(--tinta); margin: 4px 0; letter-spacing: -0.01em; }
+.paradas { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 12px; }
+.paradas li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+.paradas p { margin: 0; font-size: 14px; }
+.parada-num { width: 26px; height: 26px; border-radius: 50%; background: var(--ipe); color: var(--tinta); font-weight: 800; display: grid; place-items: center; }
+.parada-cab { margin-bottom: 2px !important; }
+.parada-cab .link { font-weight: 600; font-size: 15px; }
+.parada-pe { color: var(--suave); font-size: 13px; }
+.rota { stroke: var(--tinta); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; fill: none; }
 
 /* Para você */
 .paravoce .quem { display: block; margin: 6px 10px 4px; font-size: 14px; }

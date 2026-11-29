@@ -15,7 +15,7 @@ export const MODELO = process.env.LLM_MODELO || 'claude-haiku-5-5';
 
 // Só cria o cliente se houver chave; sem chave, o sistema usa as regras.
 const chave = process.env.ANTHROPIC_API_KEY;
-const cliente = chave ? new Anthropic({ apiKey: chave, timeout: 20_000, maxRetries: 1 }) : null;
+export const cliente = chave ? new Anthropic({ apiKey: chave, timeout: 20_000, maxRetries: 1 }) : null;
 export const llmDisponivel = () => cliente !== null;
 
 function esquema(categorias) {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { buscarCategorias, buscarLugares, buscarPontos, buscaNatural, listarUsuarios, buscarRecomendacoes, registrarInteracao } from './api.js';
+import { buscarCategorias, buscarLugares, buscarPontos, buscaNatural, listarUsuarios, buscarRecomendacoes, registrarInteracao, gerarRoteiro } from './api.js';
+import { Roteiro } from './componentes/Roteiro.jsx';
 import { ParaVoce } from './componentes/ParaVoce.jsx';
 import { BuscaNatural } from './componentes/BuscaNatural.jsx';
 import { FraseBusca } from './componentes/FraseBusca.jsx';
@@ -79,6 +80,18 @@ export default function App() {
   // Abrir os detalhes de uma recomendação conta como "visualizou" (sinal fraco).
   const abrirRecomendacao = (id) => { setSelecionadoId(id); registrarInteracao(usuarioId, id, 'visualizou').catch(() => {}); };
 
+  // ----- Aba "Roteiro" (Etapa 6) -----
+  const [roteiro, setRoteiro] = useState(null);
+  const [carregandoRoteiro, setCarregandoRoteiro] = useState(false);
+  const [erroRoteiro, setErroRoteiro] = useState('');
+  const montarRoteiro = (opcoes) => {
+    setCarregandoRoteiro(true); setSelecionadoId(null);
+    gerarRoteiro(usuarioId, origem, opcoes)
+      .then((r) => { setRoteiro(r); setErroRoteiro(''); })
+      .catch((e) => setErroRoteiro(e.message))
+      .finally(() => setCarregandoRoteiro(false));
+  };
+
   const [natural, setNatural] = useState(null);           // retorno da busca em linguagem natural
   const [interpretando, setInterpretando] = useState(false);
 
@@ -131,6 +144,7 @@ export default function App() {
         <nav className="abas" aria-label="Modo">
           <button type="button" aria-pressed={modo === 'buscar'} onClick={() => { setModo('buscar'); setSelecionadoId(null); }}>Buscar</button>
           <button type="button" aria-pressed={modo === 'paravoce'} onClick={() => { setModo('paravoce'); setSelecionadoId(null); }}>Para você</button>
+          <button type="button" aria-pressed={modo === 'roteiro'} onClick={() => { setModo('roteiro'); setSelecionadoId(null); }}>Roteiro</button>
         </nav>
 
         {modo === 'buscar' && (
@@ -145,6 +159,9 @@ export default function App() {
             ? <Detalhes id={selecionadoId} voltar={() => setSelecionadoId(null)} />
             : modo === 'buscar'
               ? <Lista resultados={resultados} carregando={carregando} erro={erro} selecionar={setSelecionadoId} />
+              : modo === 'roteiro'
+              ? <Roteiro usuarios={usuarios} usuarioId={usuarioId} setUsuarioId={setUsuarioId} gerar={montarRoteiro}
+                         roteiro={roteiro} carregando={carregandoRoteiro} erro={erroRoteiro} selecionar={setSelecionadoId} />
               : <ParaVoce usuarios={usuarios} usuarioId={usuarioId} setUsuarioId={setUsuarioId} dados={recs}
                           carregando={carregandoRecs} erro={erroRecs} selecionar={abrirRecomendacao} curtir={curtir} />}
         </div>
@@ -153,8 +170,11 @@ export default function App() {
       </aside>
 
       <main className="area-mapa">
-        <Mapa origem={origem} raio={modo === 'buscar' ? filtros.raio : RAIO_RECS}
-              resultados={modo === 'buscar' ? resultados : recs?.resultados.map((r) => ({ ...r, aberto: r.aberto_agora }))}
+        <Mapa origem={origem} raio={modo === 'buscar' ? filtros.raio : modo === 'roteiro' ? 3000 : RAIO_RECS}
+              resultados={modo === 'buscar' ? resultados
+                : modo === 'roteiro' ? roteiro?.paradas.map((p) => ({ ...p, aberto: true }))
+                : recs?.resultados.map((r) => ({ ...r, aberto: r.aberto_agora }))}
+              rota={modo === 'roteiro' ? roteiro?.paradas : null}
               pontos={pontos}
               selecionadoId={selecionadoId} selecionar={setSelecionadoId} />
         <div className="legenda" aria-hidden="true">

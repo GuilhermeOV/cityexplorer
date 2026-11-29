@@ -1,20 +1,25 @@
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, Circle, CircleMarker, Tooltip, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet';
 
 // Centraliza o mapa no lugar escolhido ou enquadra o raio de busca.
-function Enquadrar({ origem, raio, selecionado }) {
+function Enquadrar({ origem, raio, selecionado, rota }) {
   const map = useMap();
   useEffect(() => {
     if (selecionado) map.flyTo([selecionado.lat, selecionado.lon], 17, { duration: 0.6 });
   }, [selecionado, map]);
+  // Roteiro: enquadra a partida e todas as paradas.
   useEffect(() => {
+    if (rota?.length) map.fitBounds([[origem.lat, origem.lon], ...rota.map((p) => [p.lat, p.lon])], { padding: [60, 60], maxZoom: 17 });
+  }, [rota, origem, map]);
+  useEffect(() => {
+    if (rota?.length) return;
     const graus = raio / 111000;   // ~111 km por grau de latitude
     map.fitBounds([[origem.lat - graus, origem.lon - graus], [origem.lat + graus, origem.lon + graus]]);
-  }, [origem, raio, map]);
+  }, [origem, raio, map]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
-export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecionar }) {
+export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecionar, rota }) {
   const selecionado = resultados?.find((r) => r.id === selecionadoId);
   return (
     <MapContainer center={[origem.lat, origem.lon]} zoom={15} className="mapa" aria-label="Mapa com os resultados">
@@ -22,7 +27,7 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <Enquadrar origem={origem} raio={raio} selecionado={selecionado} />
+      <Enquadrar origem={origem} raio={raio} selecionado={selecionado} rota={rota} />
       <Circle center={[origem.lat, origem.lon]} radius={raio} pathOptions={{ className: 'raio' }} />
 
       {pontos.map((p) => (
@@ -31,11 +36,16 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
         </CircleMarker>
       ))}
 
+      {/* Roteiro (Etapa 6): linha ligando a partida às paradas, na ordem */}
+      {rota?.length > 0 && (
+        <Polyline positions={[[origem.lat, origem.lon], ...rota.map((p) => [p.lat, p.lon])]} pathOptions={{ className: 'rota' }} />
+      )}
+
       {resultados?.map((r) => (
         <CircleMarker key={r.id} center={[r.lat, r.lon]} radius={r.id === selecionadoId ? 12 : 9}
           pathOptions={{ className: `lugar ${r.aberto ? 'lugar-aberto' : 'lugar-fechado'} ${r.id === selecionadoId ? 'lugar-sel' : ''}` }}
           eventHandlers={{ click: () => selecionar(r.id) }}>
-          <Tooltip direction="top" offset={[0, -8]}>{r.nome}</Tooltip>
+          <Tooltip direction="top" offset={[0, -8]} permanent={!!r.ordem}>{r.ordem ? `${r.ordem}. ${r.nome}` : r.nome}</Tooltip>
         </CircleMarker>
       ))}
 

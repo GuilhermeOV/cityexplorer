@@ -40,3 +40,9 @@ export const registrarInteracao = (usuarioId, estabelecimentoId, tipo) => pedir(
   method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ usuario_id: usuarioId, estabelecimento_id: estabelecimentoId, tipo }),
 });
+
+// Roteiros (Etapa 6)
+export const gerarRoteiro = (usuarioId, origem, opcoes) => pedir('/roteiros', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ usuario_id: usuarioId, lat: origem.lat, lon: origem.lon, ...opcoes }),
+});
