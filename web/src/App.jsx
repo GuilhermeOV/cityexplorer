@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { buscarCategorias, buscarLugares, buscarPontos, buscaNatural } from './api.js';
+import { buscarCategorias, buscarLugares, buscarPontos, buscaNatural, listarUsuarios, buscarRecomendacoes, registrarInteracao } from './api.js';
+import { ParaVoce } from './componentes/ParaVoce.jsx';
 import { BuscaNatural } from './componentes/BuscaNatural.jsx';
 import { FraseBusca } from './componentes/FraseBusca.jsx';
 import { Lista } from './componentes/Lista.jsx';
@@ -51,6 +52,33 @@ export default function App() {
     return () => clearTimeout(t);
   }, [origem, filtros]);
 
+  // ----- Aba "Para você" (Etapa 5) -----
+  const [modo, setModo] = useState('buscar');              // 'buscar' | 'paravoce'
+  const [usuarios, setUsuarios] = useState([]);
+  const [usuarioId, setUsuarioId] = useState(null);
+  const [recs, setRecs] = useState(null);
+  const [carregandoRecs, setCarregandoRecs] = useState(false);
+  const [erroRecs, setErroRecs] = useState('');
+  const RAIO_RECS = 5000;
+
+  useEffect(() => {
+    listarUsuarios().then((r) => { setUsuarios(r.usuarios); setUsuarioId(r.usuarios[0]?.id ?? null); }).catch(() => {});
+  }, []);
+
+  const carregarRecs = () => {
+    if (!usuarioId) return;
+    setCarregandoRecs(true);
+    buscarRecomendacoes(usuarioId, origem, RAIO_RECS)
+      .then((r) => { setRecs(r); setErroRecs(''); })
+      .catch((e) => setErroRecs(e.message))
+      .finally(() => setCarregandoRecs(false));
+  };
+  useEffect(() => { if (modo === 'paravoce') carregarRecs(); }, [modo, usuarioId, origem]); // eslint-disable-line
+
+  const curtir = async (id) => { await registrarInteracao(usuarioId, id, 'curtiu').catch(() => {}); carregarRecs(); };
+  // Abrir os detalhes de uma recomendação conta como "visualizou" (sinal fraco).
+  const abrirRecomendacao = (id) => { setSelecionadoId(id); registrarInteracao(usuarioId, id, 'visualizou').catch(() => {}); };
+
   const [natural, setNatural] = useState(null);           // retorno da busca em linguagem natural
   const [interpretando, setInterpretando] = useState(false);
 
@@ -100,20 +128,34 @@ export default function App() {
           {avisoLocal && <p className="aviso">{avisoLocal}</p>}
         </header>
 
-        <BuscaNatural aoInterpretar={interpretarTexto} carregando={interpretando} retorno={natural} />
-        <FraseBusca filtros={filtros} categorias={categorias} mudar={mudar} />
+        <nav className="abas" aria-label="Modo">
+          <button type="button" aria-pressed={modo === 'buscar'} onClick={() => { setModo('buscar'); setSelecionadoId(null); }}>Buscar</button>
+          <button type="button" aria-pressed={modo === 'paravoce'} onClick={() => { setModo('paravoce'); setSelecionadoId(null); }}>Para você</button>
+        </nav>
+
+        {modo === 'buscar' && (
+          <>
+            <BuscaNatural aoInterpretar={interpretarTexto} carregando={interpretando} retorno={natural} />
+            <FraseBusca filtros={filtros} categorias={categorias} mudar={mudar} />
+          </>
+        )}
 
         <div className="resultados">
           {selecionadoId
             ? <Detalhes id={selecionadoId} voltar={() => setSelecionadoId(null)} />
-            : <Lista resultados={resultados} carregando={carregando} erro={erro} selecionar={setSelecionadoId} />}
+            : modo === 'buscar'
+              ? <Lista resultados={resultados} carregando={carregando} erro={erro} selecionar={setSelecionadoId} />
+              : <ParaVoce usuarios={usuarios} usuarioId={usuarioId} setUsuarioId={setUsuarioId} dados={recs}
+                          carregando={carregandoRecs} erro={erroRecs} selecionar={abrirRecomendacao} curtir={curtir} />}
         </div>
 
         <footer className="rodape">Versão de desenvolvimento com dados fictícios de teste.</footer>
       </aside>
 
       <main className="area-mapa">
-        <Mapa origem={origem} raio={filtros.raio} resultados={resultados} pontos={pontos}
+        <Mapa origem={origem} raio={modo === 'buscar' ? filtros.raio : RAIO_RECS}
+              resultados={modo === 'buscar' ? resultados : recs?.resultados.map((r) => ({ ...r, aberto: r.aberto_agora }))}
+              pontos={pontos}
               selecionadoId={selecionadoId} selecionar={setSelecionadoId} />
         <div className="legenda" aria-hidden="true">
           <span><i className="l-aberto" /> Aberto</span>

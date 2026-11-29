@@ -21,7 +21,7 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 - [x] Etapa 2 — API base (busca com filtros validados, detalhes, eventos, CRUD) com testes automáticos
 - [x] Etapa 3 — Frontend web base (mapa, lista, filtros e detalhes); app mobile fica para depois da IA
 - [x] Etapa 4 — Busca em linguagem natural (LLM com saída estruturada + reserva por regras)
-- [ ] Etapa 5 — Recomendação híbrida
+- [x] Etapa 5 — Recomendação híbrida ponderada (conteúdo + colaborativa + qualidade + contexto)
 - [ ] Etapa 6 — Geração de roteiros
 - [ ] Etapa 7 — Painel administrativo
 - [ ] Etapa 8 — Testes e validação
@@ -52,7 +52,7 @@ psql -d cityexplorer -f database/02_funcoes.sql
 cd backend
 cp .env.example .env        # edite e coloque a senha do postgres
 npm install
-npm test                    # 14 testes automáticos (sem gastar créditos de IA)
+npm test                    # 19 testes automáticos (sem gastar créditos de IA)
 npm run avaliar             # avalia a busca em linguagem natural (20 pedidos)
 npm start                   # http://localhost:3000/api/saude
 
@@ -67,3 +67,16 @@ npm run dev                 # abra http://localhost:5173
 `POST /api/busca-natural` com `{ "texto": "bar que aceite pet perto de praça aberto agora", "lat": -19.748, "lon": -47.932 }`.
 
 O texto é convertido em filtros pelo modelo de linguagem (Claude Haiku, via API da Anthropic, com saída estruturada). Os filtros passam pela mesma validação da busca comum e só então vão ao banco: a IA nunca escreve SQL nem inventa lugares. Sem `ANTHROPIC_API_KEY` no `backend/.env`, ou se a chamada falhar, um interpretador por palavras-chave assume, e a busca continua funcionando.
+
+## Recomendação personalizada (Etapa 5)
+
+`GET /api/recomendacoes?usuario_id=1&lat=-19.748&lon=-47.932&raio=5000` devolve os lugares em ordem de pontuação, cada um com o motivo ("Combina com seu gosto por bar") e as quatro notas que compõem a pontuação:
+
+| Componente | O que mede | Peso (usuário novo → experiente) |
+|---|---|---|
+| Conteúdo | semelhança com as preferências do cadastro e com os lugares curtidos | 0,55 → 0,40 |
+| Colaborativo | o que usuários de gosto parecido curtiram | 0 → 0,25 |
+| Qualidade | média bayesiana das notas e popularidade | 0,15 |
+| Contexto | distância e se está aberto agora | 0,30 → 0,20 |
+
+O peso colaborativo cresce até 10 interações do usuário: é assim que o sistema trata o cold start. `POST /api/interacoes` registra curtidas e visualizações, e `PUT /api/usuarios/:id/preferencias` grava as preferências do cadastro. Na tela web, a aba **Para você** mostra as recomendações e permite curtir.

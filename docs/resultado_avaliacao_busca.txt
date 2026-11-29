@@ -1,0 +1,56 @@
+Avaliação da busca em linguagem natural — 29/11/2026 20:20
+
+=== Interpretador por regras ===
+OK    1. bar aberto agora
+OK    2. bar pet friendly perto de praça aberto agora
+OK    3. cafeteria com wifi
+OK    4. quero tomar um sorvete
+OK    5. pizzaria a até 1 km
+OK    6. restaurante acessível para cadeirante
+OK    7. lugar com mesas ao ar livre pra levar meu cachorro
+OK    8. um boteco baratinho
+OK    9. onde posso trabalhar com notebook amanhã de manhã
+OK   10. bar perto do parque no sábado às 21h
+OK   11. preciso almoçar agora, algo perto
+OK   12. lanche rápido que esteja funcionando
+ERRO 13. tô a fim de uma cerveja gelada hoje à noite com a minha cadela
+        pet_friendly: esperado true, veio —
+OK   14. um lugar tranquilo pra ler e tomar um capuccino
+OK   15. comer uma pizza em conta com área externa
+OK   16. algum lugar perto do museu
+ERRO 17. happy hour depois do trabalho, umas 18h
+        categoria: esperado Bar, veio —
+OK   18. sorveteria que aceite pet pertinho daqui
+OK   19. jantar romântico a até 3 km
+OK   20. onde dá pra levar minha avó que usa cadeira de rodas pra tomar café
+Acerto exato: 18/20 (90%)
+Acerto por filtro: 178/180 (98.9%)
+Tempo médio por pedido: 0.00 s
+
+=== LLM (claude-haiku-5-5) ===
+OK    1. bar aberto agora
+OK    2. bar pet friendly perto de praça aberto agora
+OK    3. cafeteria com wifi
+OK    4. quero tomar um sorvete
+OK    5. pizzaria a até 1 km
+OK    6. restaurante acessível para cadeirante
+OK    7. lugar com mesas ao ar livre pra levar meu cachorro
+OK    8. um boteco baratinho
+OK    9. onde posso trabalhar com notebook amanhã de manhã
+OK   10. bar perto do parque no sábado às 21h
+ERRO 11. preciso almoçar agora, algo perto
+        categoria: esperado Restaurante, veio —; raio: esperado —, veio 1000
+OK   12. lanche rápido que esteja funcionando
+OK   13. tô a fim de uma cerveja gelada hoje à noite com a minha cadela
+OK   14. um lugar tranquilo pra ler e tomar um capuccino
+OK   15. comer uma pizza em conta com área externa
+OK   16. algum lugar perto do museu
+ERRO 17. happy hour depois do trabalho, umas 18h
+        categoria: esperado Bar, veio —
+OK   18. sorveteria que aceite pet pertinho daqui
+OK   19. jantar romântico a até 3 km
+OK   20. onde dá pra levar minha avó que usa cadeira de rodas pra tomar café
+Acerto exato: 18/20 (90%)
+Acerto por filtro: 177/180 (98.3%)
+Tempo médio por pedido: 1.39 s
+Tokens: 43592 de entrada, 2466 de saída

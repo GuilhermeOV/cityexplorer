@@ -30,6 +30,25 @@ button, select, input { font: inherit; color: inherit; }
 .partida { margin: 2px 0 0; color: var(--suave); font-size: 14px; }
 .link { background: none; border: 0; padding: 0; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+/* Abas Buscar / Para você (Etapa 5) */
+.abas { display: flex; gap: 4px; padding: 4px 24px 10px; }
+.abas button { flex: 1; border: 1.5px solid var(--tinta); background: transparent; color: var(--tinta); border-radius: 10px; padding: 7px; font-weight: 600; cursor: pointer; }
+.abas button[aria-pressed='true'] { background: var(--tinta); color: #fff; }
+
+/* Para você */
+.paravoce .quem { display: block; margin: 6px 10px 4px; font-size: 14px; }
+.paravoce .quem select { font-weight: 600; border: 1px solid var(--linha); border-radius: 6px; padding: 2px 6px; background: #fff; }
+.quem-nota { display: block; font-size: 12px; color: var(--suave); }
+.rec { position: relative; }
+.rec-motivo { grid-column: 1 / -1; font-size: 14px; color: var(--tinta); font-weight: 600; }
+.rec-motivo::before { content: '★ '; color: var(--ipe); }
+.rec-barras { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; font-size: 11px; color: var(--suave); }
+.rec-barras span { display: flex; flex-direction: column; gap: 2px; }
+.rec-barras span::before { content: ''; display: block; height: 4px; border-radius: 2px; background: var(--linha); }
+.rec-barras i { display: block; height: 4px; border-radius: 2px; background: var(--ipe); margin-top: -6px; }
+.curtir { position: absolute; right: 10px; top: 40px; border: 1px solid var(--linha); background: #fff; color: var(--erro); border-radius: 999px; padding: 2px 10px; font-size: 13px; cursor: pointer; }
+.curtir:hover { border-color: var(--erro); }
+
 /* Busca em linguagem natural (Etapa 4) */
 .natural { padding: 6px 24px 14px; border-bottom: 1px solid var(--linha); }
 .natural-rotulo { display: block; font-size: 13px; font-weight: 600; color: var(--suave); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }

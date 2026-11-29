@@ -31,3 +31,12 @@ export const buscaNatural = (texto, origem, raio) => pedir('/busca-natural', {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ texto, lat: origem.lat, lon: origem.lon, raio }),
 });
+
+// Recomendação (Etapa 5)
+export const listarUsuarios = () => pedir('/usuarios');
+export const buscarRecomendacoes = (usuarioId, origem, raio = 5000) =>
+  pedir(`/recomendacoes?usuario_id=${usuarioId}&lat=${origem.lat}&lon=${origem.lon}&raio=${raio}&limite=10`);
+export const registrarInteracao = (usuarioId, estabelecimentoId, tipo) => pedir('/interacoes', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ usuario_id: usuarioId, estabelecimento_id: estabelecimentoId, tipo }),
+});
