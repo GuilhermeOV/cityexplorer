@@ -9,7 +9,7 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 | Pasta | Conteúdo | Tecnologia |
 |---|---|---|
 | `backend/` | API REST: regras de negócio, integração com IA e banco | Node.js |
-| `mobile/` | Aplicativo para Android e iOS | React Native |
+| `mobile/` | Aplicativo para Android e iOS (versão mínima) | React Native + Expo |
 | `web/` | Versão web e painel administrativo | React.js + Leaflet (OpenStreetMap) |
 | `database/` | Scripts do banco de dados geoespacial | PostgreSQL + PostGIS |
 | `docs/` | Diagramas e documentação técnica | — |
@@ -103,3 +103,19 @@ O peso colaborativo cresce até 10 interações do usuário: é assim que o sist
 | `POST /api/auth/cadastro`, `POST /api/auth/login` | qualquer pessoa |
 | `GET /api/recomendacoes`, `POST /api/interacoes`, `GET/PUT /api/eu/preferencias`, `POST /api/roteiros` | logado |
 | `GET /api/estabelecimentos/meus`, `POST/PUT/DELETE /api/estabelecimentos`, `PUT /api/estabelecimentos/:id/horarios`, `GET /api/eventos/meus`, `POST/PUT/DELETE /api/eventos` | responsável (só os seus) e administrador |
+
+## App mobile (React Native + Expo)
+
+Versão mínima com busca em linguagem natural, lista de resultados e detalhes, usando a mesma API da versão web.
+
+```bash
+cd mobile
+npm install
+npx expo start          # mostra um QR code
+```
+
+1. Instale o app **Expo Go** no celular (Play Store ou App Store).
+2. Deixe a API rodando no computador (`npm start` em `backend/`) e o celular **na mesma rede Wi-Fi**.
+3. Leia o QR code com o Expo Go (Android) ou com a câmera (iPhone).
+
+O app descobre sozinho o endereço do computador e chama a API na porta 3000. Se o Windows perguntar, permita o Node.js nas redes privadas do firewall. Para fixar outro endereço, crie `mobile/.env` com `EXPO_PUBLIC_API_URL=http://SEU_IP:3000/api`. Sem celular, `npm run web` abre o app no navegador.
