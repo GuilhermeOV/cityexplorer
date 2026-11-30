@@ -171,7 +171,7 @@ export default function App() {
 
   const noMapa = modo === 'buscar' ? resultados
     : modo === 'roteiro' ? roteiro?.paradas.map((p) => ({ ...p, aberto: true }))
-    : modo === 'painel' ? locaisPainel.map((l) => ({ ...l, aberto: l.aberto_agora }))
+    : modo === 'painel' ? locaisPainel.map((l) => ({ ...l, aberto: l.aberto_agora, horario_informado: l.horarios.length > 0 }))
     : recs?.resultados.map((r) => ({ ...r, aberto: r.aberto_agora }));
 
   return (
@@ -209,7 +209,7 @@ export default function App() {
 
         <div className="resultados">{conteudo}</div>
 
-        <footer className="rodape">Versão de desenvolvimento com dados fictícios de teste.</footer>
+        <footer className="rodape">Lugares reais de Uberaba: © colaboradores do OpenStreetMap (ODbL). Lugares com o selo <span className="selo-ficticio">fictício</span> são dados de teste.</footer>
       </aside>
 
       <main className="area-mapa">
@@ -223,6 +223,7 @@ export default function App() {
         <div className="legenda" aria-hidden="true">
           <span><i className="l-aberto" /> Aberto</span>
           <span><i className="l-fechado" /> Fechado</span>
+          <span><i className="l-sem" /> Horário não informado</span>
           <span><i className="l-ponto" /> Praça ou parque</span>
           <span><i className="l-voce" /> Você</span>
         </div>

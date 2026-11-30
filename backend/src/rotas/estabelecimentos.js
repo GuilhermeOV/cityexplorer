@@ -27,7 +27,7 @@ rotasEstabelecimentos.get('/meus', autenticar, exigirPapel('responsavel', 'admin
     const { rows } = await query(
       `SELECT e.id::int, e.nome, e.descricao, e.categoria_id, c.nome AS categoria, e.endereco, e.telefone, e.faixa_preco,
               ST_Y(e.localizacao::geometry) AS lat, ST_X(e.localizacao::geometry) AS lon,
-              e.pet_friendly, e.area_externa, e.wifi, e.acessivel, esta_aberto(e.id) AS aberto_agora,
+              e.pet_friendly, e.area_externa, e.wifi, e.acessivel, esta_aberto(e.id) AS aberto_agora, e.fonte,
               COALESCE((SELECT json_agg(json_build_object('dia_semana', h.dia_semana, 'abre', to_char(h.abre, 'HH24:MI'),
                          'fecha', to_char(h.fecha, 'HH24:MI')) ORDER BY h.dia_semana, h.abre)
                         FROM horarios_funcionamento h WHERE h.estabelecimento_id = e.id), '[]') AS horarios,
@@ -49,8 +49,8 @@ rotasEstabelecimentos.get('/:id', async (req, res, next) => {
     const { rows } = await query(
       `SELECT e.id, e.nome, e.descricao, c.nome AS categoria, e.endereco, e.telefone, e.faixa_preco,
               ST_Y(e.localizacao::geometry) AS lat, ST_X(e.localizacao::geometry) AS lon,
-              e.pet_friendly, e.area_externa, e.wifi, e.acessivel,
-              esta_aberto(e.id) AS aberto_agora,
+              e.pet_friendly, e.area_externa, e.wifi, e.acessivel, e.fonte,
+              esta_aberto(e.id) AS aberto_agora, EXISTS (SELECT 1 FROM horarios_funcionamento h WHERE h.estabelecimento_id = e.id) AS horario_informado,
               (SELECT round(avg(nota), 1)::float FROM avaliacoes a WHERE a.estabelecimento_id = e.id) AS nota_media,
               (SELECT count(*)::int FROM avaliacoes a WHERE a.estabelecimento_id = e.id) AS total_avaliacoes
        FROM estabelecimentos e JOIN categorias c ON c.id = e.categoria_id

@@ -26,7 +26,8 @@ const INSTRUCOES = `Você escreve roteiros de passeio para o aplicativo CityExpl
 Regras obrigatórias:
 - Use SOMENTE as paradas, horários, distâncias e descrições fornecidos. Não acrescente lugares, pratos, preços, eventos ou fatos que não estejam nos dados.
 - Mantenha exatamente a ordem e os ids das paradas.
-- Cite o horário de chegada de cada parada e o tempo de caminhada desde o ponto anterior.`;
+- Cite o horário de chegada de cada parada e o tempo de caminhada desde o ponto anterior.
+- Se uma parada tiver ficticio = true, escreva "(local fictício, de teste)" logo depois do nome dela.`;
 
 export function textoModelo(r) {
   if (!r.paradas.length) {
@@ -38,7 +39,7 @@ export function textoModelo(r) {
     introducao: `Das ${hora(r.inicio)} às ${hora(r.paradas.at(-1).saida)}, com ${r.caminhada_total_min} minutos de caminhada no total.`,
     paradas: r.paradas.map((p) => ({
       id: p.id,
-      texto: `Às ${hora(p.chegada)}, ${p.nome} (${p.categoria.toLowerCase()}), a ${p.caminhada_min} min a pé. ${p.descricao ?? ''} Fique até as ${hora(p.saida)}.`.trim(),
+      texto: `Às ${hora(p.chegada)}, ${p.nome}${p.fonte === 'ficticio' ? ' (local fictício, de teste)' : ''} (${p.categoria.toLowerCase()}), a ${p.caminhada_min} min a pé. ${p.descricao ?? ''} Fique até as ${hora(p.saida)}.`.trim(),
     })),
     fechamento: 'Bom passeio!',
   };
@@ -50,7 +51,7 @@ export async function escreverRoteiro(r) {
   const dados = {
     inicio: hora(r.inicio), caminhada_total_min: r.caminhada_total_min,
     paradas: r.paradas.map((p) => ({
-      id: p.id, ordem: p.ordem, nome: p.nome, categoria: p.categoria, descricao: p.descricao, endereco: p.endereco,
+      id: p.id, ordem: p.ordem, nome: p.nome, ficticio: p.fonte === 'ficticio', categoria: p.categoria, descricao: p.descricao, endereco: p.endereco,
       chegada: hora(p.chegada), saida: hora(p.saida),
       caminhada_desde_anterior_min: p.caminhada_min, caminhada_desde_anterior_m: p.caminhada_m,
       // o motivo "Pertinho de você (118 m)" mede a distância do PONTO DE PARTIDA;

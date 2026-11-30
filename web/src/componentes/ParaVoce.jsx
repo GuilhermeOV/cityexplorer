@@ -1,4 +1,5 @@
 import { distancia } from '../formatar.js';
+import { SeloFicticio, Situacao } from './Selos.jsx';
 
 // Aba "Para você" (Etapa 5): recomendações personalizadas com o motivo de
 // cada sugestão. Curtir um lugar registra uma interação, e a lista é
@@ -23,11 +24,11 @@ export function ParaVoce({ dados, carregando, erro, selecionar, curtir }) {
         {dados?.resultados.map((r) => (
           <li key={r.id} className="rec">
             <button type="button" className="item" onClick={() => selecionar(r.id)}>
-              <span className="item-nome">{r.nome}</span>
+              <span className="item-nome">{r.nome} <SeloFicticio fonte={r.fonte} /></span>
               <span className="item-dist">{distancia(r.distancia_m)}</span>
               <span className="item-meta">
                 {r.categoria}
-                <span className={r.aberto_agora ? 'estado aberto' : 'estado'}>{r.aberto_agora ? 'Aberto' : 'Fechado'}</span>
+                <Situacao aberto={r.aberto_agora} informado={r.horario_informado} />
               </span>
               <span className="rec-motivo">{r.motivo}</span>
               <span className="rec-barras" aria-label="Por que este lugar">

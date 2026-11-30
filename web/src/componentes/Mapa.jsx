@@ -39,7 +39,7 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
 
       {pontos.map((p) => (
         <CircleMarker key={`p${p.id}`} center={[p.lat, p.lon]} radius={6} pathOptions={{ className: `ponto ponto-${p.tipo}` }}>
-          <Tooltip>{p.nome}</Tooltip>
+          <Tooltip>{p.nome}{p.fonte === 'ficticio' ? ' (fictício)' : ''}</Tooltip>
         </CircleMarker>
       ))}
 
@@ -50,9 +50,9 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
 
       {resultados?.map((r) => (
         <CircleMarker key={r.id} center={[r.lat, r.lon]} radius={r.id === selecionadoId ? 12 : 9}
-          pathOptions={{ className: `lugar ${r.aberto ? 'lugar-aberto' : 'lugar-fechado'} ${r.id === selecionadoId ? 'lugar-sel' : ''}` }}
+          pathOptions={{ className: `lugar ${r.horario_informado === false ? 'lugar-sem-horario' : r.aberto ? 'lugar-aberto' : 'lugar-fechado'} ${r.id === selecionadoId ? 'lugar-sel' : ''}` }}
           eventHandlers={{ click: () => selecionar(r.id) }}>
-          <Tooltip direction="top" offset={[0, -8]} permanent={!!r.ordem}>{r.ordem ? `${r.ordem}. ${r.nome}` : r.nome}</Tooltip>
+          <Tooltip direction="top" offset={[0, -8]} permanent={!!r.ordem}>{r.ordem ? `${r.ordem}. ${r.nome}` : r.nome}{r.fonte === 'ficticio' ? ' (fictício)' : ''}</Tooltip>
         </CircleMarker>
       ))}
 

@@ -73,7 +73,12 @@ CREATE TABLE estabelecimentos (
     acessivel       BOOLEAN NOT NULL DEFAULT FALSE,
     ativo           BOOLEAN NOT NULL DEFAULT TRUE,
     criado_em       TIMESTAMPTZ NOT NULL DEFAULT now(),
-    atualizado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+    atualizado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- origem do registro: 'ficticio' (dados de teste), 'openstreetmap'
+    -- (importado de dados abertos reais) ou 'painel' (cadastrado pelo responsável)
+    fonte           VARCHAR(20)  NOT NULL DEFAULT 'painel'
+                    CHECK (fonte IN ('ficticio', 'openstreetmap', 'painel')),
+    osm_id          VARCHAR(30)  UNIQUE          -- ex.: 'node/123'; evita importar duas vezes
 );
 
 -- ---------------------------------------------------------------------
@@ -102,7 +107,10 @@ CREATE TABLE pontos_interesse (
     tipo         VARCHAR(30)  NOT NULL
                  CHECK (tipo IN ('praca', 'parque', 'museu', 'monumento', 'igreja', 'outro')),
     descricao    TEXT,
-    localizacao  GEOGRAPHY(Point, 4326) NOT NULL
+    localizacao  GEOGRAPHY(Point, 4326) NOT NULL,
+    fonte        VARCHAR(20)  NOT NULL DEFAULT 'painel'
+                 CHECK (fonte IN ('ficticio', 'openstreetmap', 'painel')),
+    osm_id       VARCHAR(30)  UNIQUE
 );
 
 -- ---------------------------------------------------------------------

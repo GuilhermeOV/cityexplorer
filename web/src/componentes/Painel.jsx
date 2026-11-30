@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { excluirEvento, excluirLocal, meusEventos, meusLocais, salvarEvento, salvarHorarios, salvarLocal } from '../api.js';
 import { DIAS, dataHora } from '../formatar.js';
+import { SeloFicticio } from './Selos.jsx';
 
 // Painel administrativo (Etapa 7): o responsável cadastra e atualiza os seus
 // locais, horários e eventos. O administrador vê e edita todos.
@@ -193,7 +194,7 @@ export function Painel({ usuario, categorias, cliqueMapa, mostrarNoMapa }) {
           <ul className="lista-admin">
             {locais.map((l) => (
               <li key={l.id}>
-                <span><strong>{l.nome}</strong><small>{l.categoria}{l.responsavel && usuario.papel === 'admin' ? ` · ${l.responsavel}` : ''} · {l.horarios.length ? `${l.horarios.length} horários` : 'sem horários'}</small></span>
+                <span><strong>{l.nome} <SeloFicticio fonte={l.fonte} /></strong><small>{l.categoria}{l.responsavel && usuario.papel === 'admin' ? ` · ${l.responsavel}` : ''} · {l.horarios.length ? `${l.horarios.length} horários` : 'sem horários'}</small></span>
                 <button type="button" className="link" onClick={() => abrirLocal(l)}>Editar</button>
                 <button type="button" className="link perigo" onClick={() => apagarLocal(l)}>Remover</button>
               </li>

@@ -34,6 +34,12 @@ async function pedir(caminho, opcoes) {
   if (!r.ok) throw new Error(corpo.detalhes?.join('; ') || corpo.erro || `Erro ${r.status}`);
   return corpo;
 }
+// Selo dos lugares de teste e situação (a fonte real às vezes não traz o horário).
+const Ficticio = ({ fonte }) => (fonte === 'ficticio' ? <Text style={s.selo}> FICTÍCIO </Text> : null);
+function situacao(aberto, informado, agora) {
+  if (informado === false) return <Text style={{ color: C.suave, fontStyle: 'italic' }}>Horário não informado</Text>;
+  return <Text style={{ color: aberto ? C.verde : C.suave }}>{aberto ? (agora ? 'Aberto agora' : 'Aberto') : (agora ? 'Fechado agora' : 'Fechado')}</Text>;
+}
 const distancia = (m) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 
 export default function App() {
@@ -108,9 +114,9 @@ export default function App() {
           renderItem={({ item }) => (
             <Pressable style={({ pressed }) => [s.item, pressed && { backgroundColor: '#fff' }]} onPress={() => abrir(item.id)}>
               <View style={{ flex: 1 }}>
-                <Text style={s.itemNome}>{item.nome}</Text>
+                <Text style={s.itemNome}>{item.nome} <Ficticio fonte={item.fonte} /></Text>
                 <Text style={s.itemMeta}>
-                  {item.categoria} · <Text style={{ color: item.aberto ? C.verde : C.suave }}>{item.aberto ? 'Aberto' : 'Fechado'}</Text>
+                  {item.categoria} · {situacao(item.aberto, item.horario_informado)}
                   {item.ponto_proximo ? ` · perto da ${item.ponto_proximo}` : ''}
                 </Text>
               </View>
@@ -132,15 +138,18 @@ function Detalhes({ d, voltar }) {
       <ScrollView contentContainerStyle={{ padding: 20 }}>
         <Pressable onPress={voltar} accessibilityRole="button"><Text style={s.voltar}>‹ Voltar</Text></Pressable>
         <Text style={s.titulo}>{d.nome}</Text>
+        {d.fonte === 'ficticio' && <Text style={s.avisoFicticio}>Local fictício, criado para os testes do sistema. Não existe em Uberaba.</Text>}
+        {d.fonte === 'openstreetmap' && <Text style={s.nota}>Lugar real de Uberaba. Dados: © colaboradores do OpenStreetMap.</Text>}
         <Text style={s.itemMeta}>
-          {d.categoria} · {'$'.repeat(d.faixa_preco ?? 0)} · <Text style={{ color: d.aberto_agora ? C.verde : C.suave }}>{d.aberto_agora ? 'Aberto agora' : 'Fechado agora'}</Text>
+          {d.categoria}{d.faixa_preco ? ` · ${'$'.repeat(d.faixa_preco)}` : ''} · {situacao(d.aberto_agora, d.horario_informado, true)}
         </Text>
         {!!d.descricao && <Text style={s.par}>{d.descricao}</Text>}
         {!!d.endereco && <Text style={s.nota}>{d.endereco}</Text>}
         <View style={s.exemplos}>{atributos.map(([, t]) => <View key={t} style={s.chip}><Text style={s.chipTexto}>{t}</Text></View>)}</View>
         {d.nota_media != null && <Text style={s.par}>Nota {String(d.nota_media).replace('.', ',')} de 5 ({d.total_avaliacoes} {d.total_avaliacoes === 1 ? 'avaliação' : 'avaliações'})</Text>}
         <Text style={s.secao}>Horários</Text>
-        {DIAS.map((dia, i) => {
+        {d.horario_informado === false && <Text style={s.nota}>A fonte não informa o horário de funcionamento deste lugar.</Text>}
+        {d.horario_informado !== false && DIAS.map((dia, i) => {
           const hs = d.horarios.filter((h) => h.dia_semana === i);
           return (
             <View key={dia} style={s.hora}>
@@ -186,5 +195,7 @@ const s = StyleSheet.create({
   titulo: { fontSize: 26, fontWeight: '800', color: C.tinta },
   par: { fontSize: 15, marginTop: 10, color: '#1d2b2f' },
   secao: { fontSize: 17, fontWeight: '700', color: C.tinta, marginTop: 20, marginBottom: 4 },
+  selo: { fontSize: 10, fontWeight: '700', color: '#6a4b00', backgroundColor: '#fdf3cf' },
+  avisoFicticio: { backgroundColor: '#fdf3cf', borderLeftWidth: 4, borderColor: C.ipe, padding: 8, marginVertical: 6, fontSize: 14 },
   hora: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 1, borderColor: C.linha },
 });

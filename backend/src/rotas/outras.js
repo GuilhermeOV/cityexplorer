@@ -54,7 +54,7 @@ rotasGerais.get('/pontos-interesse', async (req, res, next) => {
   try {
     const loc = localizacao(req.query, res); if (!loc) return;
     const { rows } = await query(
-      `SELECT id, nome, tipo, ST_Y(localizacao::geometry) AS lat, ST_X(localizacao::geometry) AS lon
+      `SELECT id, nome, tipo, fonte, ST_Y(localizacao::geometry) AS lat, ST_X(localizacao::geometry) AS lon
        FROM pontos_interesse
        WHERE ST_DWithin(localizacao, ST_SetSRID(ST_MakePoint($2, $1), 4326)::geography, $3)`,
       [loc.lat, loc.lon, loc.raio]);

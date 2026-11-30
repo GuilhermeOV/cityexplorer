@@ -145,3 +145,7 @@ SELECT 1, id, 'salvou' FROM eventos WHERE nome = 'Samba no Coreto';
 INSERT INTO avaliacoes (usuario_id, estabelecimento_id, nota, comentario)
 SELECT 1, id, 5, 'Ótimo ambiente, aceitam meu cachorro' FROM estabelecimentos WHERE nome='Bar do Coreto'
 UNION ALL SELECT 2, id, 4, 'Wi-Fi bom e silencioso' FROM estabelecimentos WHERE nome='Café Grão Mineiro';
+
+-- Tudo o que este arquivo cria é FICTÍCIO: fica marcado para a tela avisar.
+UPDATE estabelecimentos SET fonte = 'ficticio';
+UPDATE pontos_interesse SET fonte = 'ficticio';

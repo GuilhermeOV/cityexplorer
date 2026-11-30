@@ -76,7 +76,8 @@ export async function recomendar({ usuarioId, lat, lon, raio = 5000, limite = 10
               e.pet_friendly, e.area_externa, e.wifi, e.acessivel,
               ST_Y(e.localizacao::geometry) AS lat, ST_X(e.localizacao::geometry) AS lon,
               ST_Distance(e.localizacao, o.g)::int AS distancia_m,
-              esta_aberto(e.id) AS aberto_agora,
+              esta_aberto(e.id) AS aberto_agora, e.fonte,
+              EXISTS (SELECT 1 FROM horarios_funcionamento h WHERE h.estabelecimento_id = e.id) AS horario_informado,
               (SELECT avg(nota)::float FROM avaliacoes a WHERE a.estabelecimento_id = e.id) AS nota_media,
               (SELECT count(*)::int FROM avaliacoes a WHERE a.estabelecimento_id = e.id) AS n_avaliacoes,
               (SELECT count(*)::int FROM interacoes i WHERE i.estabelecimento_id = e.id) AS n_interacoes

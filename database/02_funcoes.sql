@@ -74,7 +74,9 @@ RETURNS TABLE (
     faixa_preco   SMALLINT,
     distancia_m   INTEGER,
     aberto        BOOLEAN,
-    ponto_proximo VARCHAR
+    ponto_proximo VARCHAR,
+    fonte             VARCHAR,     -- 'ficticio', 'openstreetmap' ou 'painel'
+    horario_informado BOOLEAN      -- FALSE = a fonte não informa o horário
 )
 LANGUAGE sql STABLE AS $$
     WITH origem AS (
@@ -92,7 +94,9 @@ LANGUAGE sql STABLE AS $$
            (SELECT pi.nome FROM pontos_interesse pi
              WHERE p_perto_de IS NOT NULL AND pi.tipo = p_perto_de
                AND ST_DWithin(pi.localizacao, e.localizacao, p_dist_ponto_m)
-             ORDER BY ST_Distance(pi.localizacao, e.localizacao) LIMIT 1)
+             ORDER BY ST_Distance(pi.localizacao, e.localizacao) LIMIT 1),
+           e.fonte,
+           EXISTS (SELECT 1 FROM horarios_funcionamento h WHERE h.estabelecimento_id = e.id)
     FROM estabelecimentos e
     JOIN categorias c ON c.id = e.categoria_id
     CROSS JOIN origem o

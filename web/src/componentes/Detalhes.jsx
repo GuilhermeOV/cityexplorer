@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { buscarDetalhes } from '../api.js';
 import { DIAS, dataHora } from '../formatar.js';
+import { SeloFicticio, Situacao } from './Selos.jsx';
 
 const ATRIBUTOS = [['pet_friendly', 'Aceita pet'], ['area_externa', 'Área externa'], ['wifi', 'Wi-Fi'], ['acessivel', 'Acessível']];
 
@@ -18,10 +19,12 @@ export function Detalhes({ id, voltar }) {
   return (
     <article className="detalhes">
       <button type="button" className="voltar" onClick={voltar}>Voltar para a lista</button>
-      <h2>{d.nome}</h2>
+      <h2>{d.nome} <SeloFicticio fonte={d.fonte} /></h2>
+      {d.fonte === 'ficticio' && <p className="aviso-ficticio">Local fictício, criado para os testes do sistema. Não existe em Uberaba.</p>}
+      {d.fonte === 'openstreetmap' && <p className="natural-nota">Lugar real de Uberaba. Dados: © colaboradores do OpenStreetMap (ODbL).</p>}
       <p className="det-sub">
         {d.categoria}{d.faixa_preco ? `, ${'$'.repeat(d.faixa_preco)}` : ''}
-        <span className={d.aberto_agora ? 'estado aberto' : 'estado'}>{d.aberto_agora ? 'Aberto agora' : 'Fechado agora'}</span>
+        <Situacao aberto={d.aberto_agora} informado={d.horario_informado} agora />
       </p>
       {d.descricao && <p>{d.descricao}</p>}
       {d.endereco && <p className="det-end">{d.endereco}</p>}
@@ -37,6 +40,7 @@ export function Detalhes({ id, voltar }) {
       </p>
 
       <h3>Horários</h3>
+      {d.horario_informado === false ? <p className="natural-nota">A fonte não informa o horário de funcionamento deste lugar.</p> : (
       <table className="horarios">
         <tbody>
           {DIAS.map((dia, i) => {
@@ -49,7 +53,7 @@ export function Detalhes({ id, voltar }) {
             );
           })}
         </tbody>
-      </table>
+      </table>)}
 
       {d.eventos.length > 0 && (
         <>

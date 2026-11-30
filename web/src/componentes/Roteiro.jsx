@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SeloFicticio } from './Selos.jsx';
 
 // Aba "Roteiro" (Etapa 6): o usuário diz quando começa e quanto tempo tem,
 // e o sistema monta o passeio. A ordem e os horários vêm do algoritmo
@@ -53,7 +54,7 @@ export function Roteiro({ gerar, roteiro, carregando, erro, selecionar }) {
                   <div>
                     <p className="parada-cab">
                       <strong>{hora(p.chegada)}–{hora(p.saida)}</strong>{' '}
-                      <button type="button" className="link" onClick={() => selecionar(p.id)}>{p.nome}</button>
+                      <button type="button" className="link" onClick={() => selecionar(p.id)}>{p.nome}</button> <SeloFicticio fonte={p.fonte} />
                       <span className="parada-pe"> · {p.caminhada_min} min a pé</span>
                     </p>
                     <p>{tp.texto}</p>

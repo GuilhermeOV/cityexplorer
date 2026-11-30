@@ -35,6 +35,16 @@ button, select, input { font: inherit; color: inherit; }
 .abas button { flex: 1; font-size: 14px; border: 1.5px solid var(--tinta); background: transparent; color: var(--tinta); border-radius: 10px; padding: 7px; font-weight: 600; cursor: pointer; }
 .abas button[aria-pressed='true'] { background: var(--tinta); color: #fff; }
 
+/* Dados reais x fictícios */
+.selo-ficticio { display: inline-block; vertical-align: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  color: #6a4b00; background: #fdf3cf; border: 1px dashed #b88a00; border-radius: 999px; padding: 0 7px; line-height: 17px; }
+.detalhes h2 .selo-ficticio { font-size: 12px; vertical-align: 5px; }
+.aviso-ficticio { background: #fdf3cf; border-left: 4px solid var(--ipe); padding: 6px 10px; border-radius: 4px; font-size: 14px; margin: 4px 0 8px; }
+.estado.sem-horario { color: var(--suave); font-style: italic; }
+.estado.sem-horario::before { background: none; border: 1.5px dashed #9aa6a3; width: 6px; height: 6px; }
+.lugar-sem-horario { fill: #e4e9e6; stroke: #7d8b88; stroke-dasharray: 3 2; }
+.legenda .l-sem { background: #e4e9e6; border: 2px dashed #7d8b88; }
+
 /* Sessão, login e painel (Etapa 7) */
 .topo-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .sessao { font-size: 14px; color: var(--suave); }

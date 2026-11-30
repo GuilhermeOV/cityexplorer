@@ -8,7 +8,9 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test --test-concurrency=1",
-    "avaliar": "node scripts/avaliar-busca.js"
+    "avaliar": "node scripts/avaliar-busca.js",
+    "banco:teste": "node scripts/criar-banco-teste.js",
+    "importar:osm": "node scripts/importar-osm.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",

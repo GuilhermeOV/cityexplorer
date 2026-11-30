@@ -37,9 +37,17 @@ psql -d cityexplorer -f database/02_funcoes.sql
 psql -d cityexplorer -f database/03_seed.sql
 psql -d cityexplorer -f database/04_consultas_teste.sql
 psql -d cityexplorer -f database/05_autenticacao.sql   # senhas de teste (Etapa 7)
+psql -d cityexplorer -f database/06_dados_reais.sql    # coluna "fonte" (real x fictício)
+cd backend && npm run importar:osm                     # lugares reais de Uberaba (OpenStreetMap)
+npm run banco:teste                                    # banco separado dos testes automáticos
 ```
 
-Os dados de `03_seed.sql` são **fictícios**, criados apenas para teste. As coordenadas ficam na região central de Uberaba (MG) e são aproximadas.
+O banco junta dois tipos de dados, sempre identificados pela coluna `fonte`:
+
+- **Reais** (`fonte = 'openstreetmap'`): 89 estabelecimentos e 96 pontos de interesse de Uberaba importados do OpenStreetMap (© colaboradores do OpenStreetMap, licença ODbL). O retrato usado fica em `database/dados/osm_uberaba_2026-11-29.json`; `npm run importar:osm -- --atualizar` baixa uma versão nova. Só é gravado o que a fonte informa: quase nenhum lugar real traz horário, pet, Wi-Fi ou área externa, e a tela mostra "Horário não informado" nesses casos.
+- **Fictícios** (`fonte = 'ficticio'`): os 12 estabelecimentos e 4 pontos de `03_seed.sql`, criados com gabarito para os testes. Aparecem na tela com o selo **FICTÍCIO**.
+
+Os testes automáticos (`npm test`) usam um banco separado, `cityexplorer_teste`, que só tem os dados fictícios (crie com `npm run banco:teste`). O `04_consultas_teste.sql` também deve ser rodado nesse banco.
 
 ## Como rodar a API e a tela web (Etapas 2 e 3)
 

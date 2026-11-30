@@ -97,7 +97,7 @@ export async function planejarRoteiro({ usuarioId, lat, lon, inicio, duracaoMin,
     paradas.push({
       ordem: paradas.length + 1,
       id: melhor.c.id, nome: melhor.c.nome, categoria: melhor.c.categoria,
-      lat: melhor.c.lat, lon: melhor.c.lon, motivo: melhor.c.motivo,
+      lat: melhor.c.lat, lon: melhor.c.lon, motivo: melhor.c.motivo, fonte: melhor.c.fonte,
       caminhada_min: melhor.caminhada, caminhada_m: melhor.metros,
       chegada: melhor.chegada.toISOString(), saida: melhor.saida.toISOString(),
     });
