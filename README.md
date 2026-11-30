@@ -79,7 +79,7 @@ O texto é convertido em filtros pelo modelo de linguagem (Claude Haiku, via API
 
 ## Recomendação personalizada (Etapa 5)
 
-`GET /api/recomendacoes?usuario_id=1&lat=-19.748&lon=-47.932&raio=5000` devolve os lugares em ordem de pontuação, cada um com o motivo ("Combina com seu gosto por bar") e as quatro notas que compõem a pontuação:
+`GET /api/recomendacoes?lat=-19.748&lon=-47.932&raio=5000` (com o token de login; o usuário vem do token) devolve os lugares em ordem de pontuação, cada um com o motivo ("Combina com seu gosto por bar") e as quatro notas que compõem a pontuação:
 
 | Componente | O que mede | Peso (usuário novo → experiente) |
 |---|---|---|
@@ -88,11 +88,11 @@ O texto é convertido em filtros pelo modelo de linguagem (Claude Haiku, via API
 | Qualidade | média bayesiana das notas e popularidade | 0,15 |
 | Contexto | distância e se está aberto agora | 0,30 → 0,20 |
 
-O peso colaborativo cresce até 10 interações do usuário: é assim que o sistema trata o cold start. `POST /api/interacoes` registra curtidas e visualizações, e `PUT /api/usuarios/:id/preferencias` grava as preferências do cadastro. Na tela web, a aba **Para você** mostra as recomendações e permite curtir.
+O peso colaborativo cresce até 10 interações do usuário: é assim que o sistema trata o cold start. `POST /api/interacoes` registra curtidas e visualizações, e `PUT /api/eu/preferencias` grava as preferências do cadastro. Na tela web, a aba **Para você** mostra as recomendações e permite curtir.
 
 ## Roteiros (Etapa 6)
 
-`POST /api/roteiros` com `{ "usuario_id": 1, "lat": -19.748, "lon": -47.932, "inicio": "2026-12-05T19:00:00-03:00", "duracao_min": 180, "max_paradas": 4 }`.
+`POST /api/roteiros` (com o token de login) e `{ "lat": -19.748, "lon": -47.932, "inicio": "2026-12-05T19:00:00-03:00", "duracao_min": 180, "max_paradas": 4 }`.
 
 1. A recomendação (Etapa 5) dá uma nota a cada lugar num raio de 3 km.
 2. O PostGIS calcula a distância entre todos eles; a caminhada é estimada a 4,5 km/h com fator 1,3 para as ruas.
