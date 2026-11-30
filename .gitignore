@@ -10,3 +10,6 @@ build/
 .expo/
 .DS_Store
 *.log
+
+# guia pessoal de estudo (não é entregável)
+entregas/GUIA_INTERNO*

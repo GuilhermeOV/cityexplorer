@@ -24,7 +24,7 @@ TCC — Sistemas de Informação — Universidade de Uberaba (Uniube) — Guilhe
 - [x] Etapa 5 — Recomendação híbrida ponderada (conteúdo + colaborativa + qualidade + contexto)
 - [x] Etapa 6 — Geração de roteiros (heurística gulosa do problema de orientação + texto pela IA)
 - [x] Etapa 7 — Login (bcrypt + JWT) e painel administrativo (locais, horários e eventos)
-- [ ] Etapa 8 — Testes e validação
+- [x] Etapa 8 — Testes e validação (28 testes automáticos + avaliação da busca em linguagem natural)
 
 ## Como criar o banco localmente
 
@@ -119,3 +119,7 @@ npx expo start          # mostra um QR code
 3. Leia o QR code com o Expo Go (Android) ou com a câmera (iPhone).
 
 O app descobre sozinho o endereço do computador e chama a API na porta 3000. Se o Windows perguntar, permita o Node.js nas redes privadas do firewall. Para fixar outro endereço, crie `mobile/.env` com `EXPO_PUBLIC_API_URL=http://SEU_IP:3000/api`. Sem celular, `npm run web` abre o app no navegador.
+
+## Entregas da disciplina (Atividade 06 — Projetos Integrados II)
+
+Em `entregas/`: artigo científico final, documentação técnica com manual do usuário e apresentação da defesa. As figuras ficam em `docs/` (diagramas em HTML/SVG renderizados para PNG e telas em `docs/telas/`).

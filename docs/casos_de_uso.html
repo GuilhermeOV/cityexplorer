@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Casos de uso</title>
+<style>body{margin:0;background:#fff;font-family:Arial,Helvetica,sans-serif}</style></head>
+<body>
+<!-- Figura: diagrama de casos de uso do CityExplorer (renderizada para docs/casos_de_uso.png) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="g" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="16" markerHeight="16" orient="auto"><path d="M0,0 L20,10 L0,20 z" fill="#fff" stroke="#13343b" stroke-width="2"/></marker>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13343b"/></marker>
+  </defs>
+  <style>
+    .sis{fill:#fbfcfb;stroke:#13343b;stroke-width:2}
+    .tit{font-size:22px;font-weight:bold;fill:#13343b}
+    .uc{fill:#fff;stroke:#13343b;stroke-width:2}
+    .ucd{fill:#fdf3cf;stroke:#13343b;stroke-width:2}
+    .uci{fill:#e7eeec;stroke:#13343b;stroke-width:2}
+    .t{font-size:16px;fill:#13343b;text-anchor:middle}
+    .ator{stroke:#13343b;stroke-width:2.5;fill:none}
+    .nome{font-size:17px;font-weight:bold;fill:#13343b;text-anchor:middle}
+    .nota{font-size:14px;fill:#5e6e72;text-anchor:middle}
+    .a{stroke:#13343b;stroke-width:1.6}
+    .ia{stroke:#13343b;stroke-width:1.6;stroke-dasharray:7 5;marker-end:url(#s)}
+    .gen{stroke:#13343b;stroke-width:2;fill:none;marker-end:url(#g)}
+    .grp{font-size:15px;font-weight:bold;fill:#5e6e72}
+  </style>
+
+  <!-- fronteira do sistema -->
+  <rect class="sis" x="300" y="30" width="780" height="800" rx="16"/>
+  <text class="tit" x="320" y="62">Sistema CityExplorer (web e app mobile)</text>
+
+  <!-- atores -->
+  <!-- Visitante -->
+  <g transform="translate(140,230)">
+    <circle class="ator" cx="0" cy="0" r="18"/><path class="ator" d="M0,18 L0,70 M-32,38 L32,38 M0,70 L-26,110 M0,70 L26,110"/>
+  </g>
+  <text class="nome" x="140" y="370">Visitante</text>
+  <text class="nota" x="140" y="392">(sem login)</text>
+  <!-- Usuário -->
+  <g transform="translate(140,590)">
+    <circle class="ator" cx="0" cy="0" r="18"/><path class="ator" d="M0,18 L0,70 M-32,38 L32,38 M0,70 L-26,110 M0,70 L26,110"/>
+  </g>
+  <text class="nome" x="140" y="730">Usuário</text>
+  <text class="nota" x="140" y="752">(logado)</text>
+  <!-- generalização Usuário -> Visitante -->
+  <path class="gen" d="M140 568 L140 402"/>
+
+  <!-- Responsável -->
+  <g transform="translate(1250,170)">
+    <circle class="ator" cx="0" cy="0" r="18"/><path class="ator" d="M0,18 L0,70 M-32,38 L32,38 M0,70 L-26,110 M0,70 L26,110"/>
+  </g>
+  <text class="nome" x="1250" y="310">Responsável</text>
+  <text class="nota" x="1250" y="332">(dono de local)</text>
+  <!-- Administrador -->
+  <g transform="translate(1250,430)">
+    <circle class="ator" cx="0" cy="0" r="18"/><path class="ator" d="M0,18 L0,70 M-32,38 L32,38 M0,70 L-26,110 M0,70 L26,110"/>
+  </g>
+  <text class="nome" x="1250" y="570">Administrador</text>
+  <text class="nota" x="1250" y="592">altera cadastros de</text>
+  <text class="nota" x="1250" y="610">qualquer responsável</text>
+  <path class="gen" d="M1250 408 L1250 342"/>
+
+  <!-- Serviço de IA -->
+  <rect x="1150" y="680" width="200" height="90" rx="10" fill="#e7eeec" stroke="#13343b" stroke-width="2"/>
+  <text class="nome" x="1250" y="712">«serviço externo»</text>
+  <text class="t" x="1250" y="737" font-weight="bold">IA — Claude Haiku</text>
+  <text class="nota" x="1250" y="758">(API da Anthropic)</text>
+
+  <!-- casos do visitante -->
+  <text class="grp" x="330" y="100">Qualquer pessoa</text>
+  <ellipse class="uc" cx="520" cy="140" rx="160" ry="30"/><text class="t" x="520" y="146">Buscar por frase (filtros)</text>
+  <ellipse class="uc" cx="520" cy="210" rx="160" ry="30"/><text class="t" x="520" y="216">Ver detalhes do local</text>
+  <ellipse class="uc" cx="520" cy="280" rx="160" ry="30"/><text class="t" x="520" y="286">Criar conta</text>
+  <ellipse class="uc" cx="520" cy="350" rx="160" ry="30"/><text class="t" x="520" y="356">Entrar (login)</text>
+  <ellipse class="uci" cx="520" cy="420" rx="160" ry="30"/><text class="t" x="520" y="426">Buscar em linguagem natural</text>
+  <line class="a" x1="175" y1="265" x2="360" y2="140"/>
+  <line class="a" x1="175" y1="268" x2="360" y2="210"/>
+  <line class="a" x1="175" y1="272" x2="360" y2="280"/>
+  <line class="a" x1="175" y1="276" x2="360" y2="350"/>
+  <line class="a" x1="175" y1="280" x2="360" y2="420"/>
+
+  <!-- casos do usuário logado -->
+  <text class="grp" x="330" y="510">Usuário logado</text>
+  <ellipse class="uc" cx="520" cy="550" rx="160" ry="30"/><text class="t" x="520" y="556">Receber recomendações</text>
+  <ellipse class="uc" cx="520" cy="620" rx="160" ry="30"/><text class="t" x="520" y="626">Curtir local</text>
+  <ellipse class="uc" cx="520" cy="690" rx="160" ry="30"/><text class="t" x="520" y="696">Atualizar preferências</text>
+  <ellipse class="uci" cx="520" cy="760" rx="160" ry="30"/><text class="t" x="520" y="766">Montar roteiro</text>
+  <line class="a" x1="175" y1="625" x2="360" y2="550"/>
+  <line class="a" x1="175" y1="628" x2="360" y2="620"/>
+  <line class="a" x1="175" y1="632" x2="360" y2="690"/>
+  <line class="a" x1="175" y1="636" x2="360" y2="760"/>
+
+  <!-- casos do responsável (painel) -->
+  <text class="grp" x="720" y="100">Painel administrativo</text>
+  <ellipse class="ucd" cx="880" cy="150" rx="170" ry="30"/><text class="t" x="880" y="156">Cadastrar / editar local</text>
+  <ellipse class="ucd" cx="880" cy="225" rx="170" ry="30"/><text class="t" x="880" y="231">Definir horários de funcionamento</text>
+  <ellipse class="ucd" cx="880" cy="300" rx="170" ry="30"/><text class="t" x="880" y="306">Cadastrar / editar evento</text>
+  <ellipse class="ucd" cx="880" cy="375" rx="170" ry="30"/><text class="t" x="880" y="381">Excluir local (exclusão lógica)</text>
+  <line class="a" x1="1215" y1="205" x2="1050" y2="150"/>
+  <line class="a" x1="1215" y1="208" x2="1050" y2="225"/>
+  <line class="a" x1="1215" y1="212" x2="1050" y2="300"/>
+  <line class="a" x1="1215" y1="216" x2="1050" y2="375"/>
+
+  <!-- uso da IA -->
+  <line class="ia" x1="680" y1="425" x2="1148" y2="700"/>
+  <line class="ia" x1="680" y1="758" x2="1148" y2="735"/>
+  <text class="nota" x="905" y="545" transform="rotate(30 905 545)">«usa» filtros (reserva: regras)</text>
+  <text class="nota" x="905" y="738">«usa» redação do texto</text>
+
+  <text class="nota" x="690" y="870">Responsável e administrador também são usuários logados e têm acesso a todas as funções de usuário.</text>
+</svg>
+</body></html>
