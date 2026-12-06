@@ -9,6 +9,7 @@ import { rotasRoteiro } from './rotas/roteiros.js';
 import { rotasAuth } from './rotas/auth.js';
 import { rotasEventosAdmin } from './rotas/eventosAdmin.js';
 import { rotasBuscaWeb } from './rotas/buscaWeb.js';
+import { rotasGeocodificar } from './rotas/geocodificar.js';
 
 export const app = express();
 app.use(cors());              // permite que o front-end (outra porta) chame a API
@@ -19,6 +20,7 @@ app.use('/api/estabelecimentos', rotasEstabelecimentos);
 app.use('/api/eventos', rotasEventosAdmin);
 app.use('/api/busca-natural', rotasBuscaNatural);
 app.use('/api/busca-web', rotasBuscaWeb);
+app.use('/api/geocodificar', rotasGeocodificar);
 app.use('/api/roteiros', rotasRoteiro);
 app.use('/api', rotasRecomendacao);
 app.use('/api', rotasGerais);

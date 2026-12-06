@@ -38,6 +38,8 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
       <Enquadrar origem={origem} raio={raio} selecionado={selecionado} rota={rota} />
       <Clique aoClicar={aoClicar} />
       <Circle center={[origem.lat, origem.lon]} radius={raio} pathOptions={{ className: 'raio' }} />
+      {/* margem de erro da localização do navegador (sem GPS pode ser grande) */}
+      {origem.precisao > 50 && <Circle center={[origem.lat, origem.lon]} radius={origem.precisao} pathOptions={{ className: 'precisao' }} />}
 
       {pontos.map((p) => (
         <CircleMarker key={`p${p.id}`} center={[p.lat, p.lon]} radius={6} pathOptions={{ className: `ponto ponto-${p.tipo}` }}>

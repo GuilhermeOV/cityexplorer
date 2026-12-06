@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   buscarCategorias, buscarLugares, buscarPontos, buscaNatural, buscarRecomendacoes, registrarInteracao,
-  gerarRoteiro, guardarToken, quemSouEu, temToken, procurarNaWeb,
+  gerarRoteiro, guardarToken, quemSouEu, temToken, procurarNaWeb, geocodificar,
 } from './api.js';
 import { Roteiro } from './componentes/Roteiro.jsx';
 import { ParaVoce } from './componentes/ParaVoce.jsx';
@@ -154,12 +154,41 @@ export default function App() {
     try { setWeb({ dados: await procurarNaWeb(texto, origem) }); } catch (e) { setWeb({ erro: e.message }); }
   };
 
+  // ----- Ponto de partida -----
+  // O navegador do computador não tem GPS: estima a posição pelo IP e pelas
+  // redes Wi-Fi, e pode errar por quilômetros. Por isso mostramos a margem de
+  // erro e damos duas alternativas: clicar no mapa ou digitar um endereço.
+  const [menuLocal, setMenuLocal] = useState(false);
+  const [escolhendoNoMapa, setEscolhendoNoMapa] = useState(false);
+  const [endereco, setEndereco] = useState('');
+  const [buscandoEndereco, setBuscandoEndereco] = useState(false);
+  const formatarPrecisao = (m) => (m >= 1000 ? `~${(m / 1000).toFixed(1).replace('.', ',')} km` : `~${Math.round(m)} m`);
+
   const usarMinhaLocalizacao = () => {
     if (!navigator.geolocation) { setAvisoLocal('Este navegador não informa a localização.'); return; }
+    setAvisoLocal('Obtendo sua localização…');
     navigator.geolocation.getCurrentPosition(
-      (pos) => { setOrigem({ lat: pos.coords.latitude, lon: pos.coords.longitude, rotulo: 'Sua localização' }); setAvisoLocal(''); },
-      () => setAvisoLocal('Localização não autorizada. Continuando no centro de Uberaba.'),
+      (pos) => {
+        const precisao = pos.coords.accuracy;
+        setOrigem({ lat: pos.coords.latitude, lon: pos.coords.longitude, precisao, rotulo: `Sua localização (precisão ${formatarPrecisao(precisao)})` });
+        setAvisoLocal(precisao > 300
+          ? 'Sem GPS, o navegador estima a posição pela internet e pode errar bastante. Se não for aqui, escolha no mapa ou digite o endereço.'
+          : '');
+        setMenuLocal(precisao > 300);
+      },
+      () => setAvisoLocal('Localização não autorizada. Escolha no mapa ou digite um endereço.'),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     );
+  };
+  const escolherNoMapa = () => { setEscolhendoNoMapa(true); setMenuLocal(false); setAvisoLocal('Clique no mapa no ponto de onde você vai sair.'); };
+  const usarEndereco = async (e) => {
+    e.preventDefault();
+    setBuscandoEndereco(true);
+    try {
+      const r = await geocodificar(endereco);
+      setOrigem({ lat: r.lat, lon: r.lon, rotulo: r.rotulo });
+      setAvisoLocal(''); setMenuLocal(false); setEndereco('');
+    } catch (err) { setAvisoLocal(err.message); } finally { setBuscandoEndereco(false); }
   };
 
   const trocarModo = (m) => { setModo(m); setSelecionadoId(null); setCliqueMapa(null); };
@@ -214,11 +243,20 @@ export default function App() {
               : <button type="button" className="botao pequeno claro" onClick={() => setMostrarEntrar(true)}>Entrar</button>}
           </div>
           <div className="partida">
-            <Icone nome="local" tamanho={16} /> {origem.rotulo}
-            {origem === CENTRO
-              ? <button type="button" className="link" onClick={usarMinhaLocalizacao}>usar minha localização</button>
-              : <button type="button" className="link" onClick={() => setOrigem(CENTRO)}>voltar ao centro</button>}
+            <Icone nome="local" tamanho={16} /> <span className="partida-rotulo">{origem.rotulo}</span>
+            <button type="button" className="link" onClick={() => setMenuLocal((m) => !m)} aria-expanded={menuLocal}>mudar</button>
           </div>
+          {menuLocal && (
+            <div className="local-opcoes">
+              <button type="button" className="chip" onClick={usarMinhaLocalizacao}>Usar minha localização</button>
+              <button type="button" className="chip" onClick={escolherNoMapa}>Escolher no mapa</button>
+              {origem !== CENTRO && <button type="button" className="chip" onClick={() => { setOrigem(CENTRO); setMenuLocal(false); setAvisoLocal(''); }}>Centro de Uberaba</button>}
+              <form className="local-endereco" onSubmit={usarEndereco}>
+                <input value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="ou digite um endereço em Uberaba" aria-label="Endereço de partida" minLength={3} />
+                <button type="submit" disabled={buscandoEndereco || endereco.trim().length < 3}>{buscandoEndereco ? '…' : 'OK'}</button>
+              </form>
+            </div>
+          )}
           {avisoLocal && <p className="aviso">{avisoLocal}</p>}
           <nav className="abas" aria-label="Seções">
             {[...ABAS, ...(ehEquipe ? [['painel', 'Painel', 'painel']] : [])].map(([id, rotulo, icone]) => (
@@ -241,7 +279,9 @@ export default function App() {
               resultados={noMapa}
               rota={modo === 'roteiro' ? roteiro?.paradas : null}
               pontos={pontos}
-              aoClicar={modo === 'painel' ? (lat, lon) => setCliqueMapa({ lat, lon, t: Date.now() }) : null}
+              aoClicar={modo === 'painel' ? (lat, lon) => setCliqueMapa({ lat, lon, t: Date.now() })
+                : escolhendoNoMapa ? (lat, lon) => { setOrigem({ lat, lon, rotulo: 'Ponto escolhido no mapa' }); setEscolhendoNoMapa(false); setAvisoLocal(''); }
+                : null}
               marcador={modo === 'painel' ? cliqueMapa : null}
               selecionadoId={selecionadoId} selecionar={modo === 'painel' ? () => {} : abrirLugar} />
         <div className="legenda" aria-hidden="true">

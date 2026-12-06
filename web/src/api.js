@@ -78,3 +78,6 @@ export const excluirEvento = (id) => pedir(`/eventos/${id}`, { metodo: 'DELETE' 
 // Pesquisa na web ao vivo (pós-entrega): exige login
 export const procurarNaWeb = (texto, origem) =>
   pedir('/busca-web', { metodo: 'POST', corpo: { texto, lat: origem.lat, lon: origem.lon } });
+
+// Endereço digitado -> coordenadas (ponto de partida), restrito a Uberaba
+export const geocodificar = (q) => pedir(`/geocodificar?q=${encodeURIComponent(q)}`);

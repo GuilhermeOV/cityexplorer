@@ -19,6 +19,14 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O CityExplorer usa sua localização para mostrar lugares perto de você."
+        }
+      ]
+    ]
   }
 }

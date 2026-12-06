@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import Constants from 'expo-constants';
+import * as Location from 'expo-location';
 
 // ----- Endereço da API -----
 // 1) EXPO_PUBLIC_API_URL no mobile/.env, se existir;
@@ -79,6 +80,23 @@ export default function App() {
   const [detalhe, setDetalhe] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
+  // Ponto de partida: centro de Uberaba até a pessoa pedir a localização do GPS.
+  const [origem, setOrigem] = useState({ ...CENTRO, rotulo: 'Centro de Uberaba' });
+  const [localizando, setLocalizando] = useState(false);
+
+  const usarGps = async () => {
+    setLocalizando(true); setErro('');
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') { setErro('Sem permissão de localização. Continuo a partir do centro de Uberaba.'); return; }
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      const m = Math.round(pos.coords.accuracy ?? 0);
+      setOrigem({ lat: pos.coords.latitude, lon: pos.coords.longitude, rotulo: `Sua localização${m ? ` (precisão ~${m} m)` : ''}` });
+      if (busca) setBusca(null);
+    } catch (e) {
+      setErro(`Não consegui obter a localização: ${e.message}`);
+    } finally { setLocalizando(false); }
+  };
 
   const buscar = async (t = texto) => {
     if (t.trim().length < 2) return;
@@ -86,7 +104,7 @@ export default function App() {
     try {
       setBusca(await pedir('/busca-natural', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texto: t.trim(), ...CENTRO, raio: 3000 }),
+        body: JSON.stringify({ texto: t.trim(), lat: origem.lat, lon: origem.lon, raio: 3000 }),
       }));
     } catch (e) {
       setErro(`${e.message}. Confira se a API está rodando e se o celular está na mesma rede (${API}).`);
@@ -106,7 +124,12 @@ export default function App() {
       <StatusBar style="light" />
       <View style={s.topo}>
         <Text style={s.marca}>CityExplorer</Text>
-        <Text style={s.sub}>Centro de Uberaba</Text>
+        <View style={s.linhaLocal}>
+          <Text style={s.sub} numberOfLines={1}>{origem.rotulo}</Text>
+          <Pressable onPress={usarGps} accessibilityRole="button" disabled={localizando}>
+            <Text style={s.linkClaro}>{localizando ? 'localizando…' : 'usar minha localização'}</Text>
+          </Pressable>
+        </View>
         <View style={s.caixa}>
           <TextInput style={s.input} value={texto} onChangeText={setTexto} placeholder="O que você quer fazer hoje?"
                      placeholderTextColor="#8a9a9d" returnKeyType="search" onSubmitEditing={() => buscar()} maxLength={300}
@@ -219,7 +242,9 @@ const s = StyleSheet.create({
   tela: { flex: 1, backgroundColor: C.fundo },
   topo: { backgroundColor: C.tinta, paddingHorizontal: 18, paddingTop: Platform.OS === 'android' ? 42 : 14, paddingBottom: 18 },
   marca: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.5 },
-  sub: { color: '#b9cfd2', fontSize: 14, marginBottom: 12 },
+  sub: { color: '#b9cfd2', fontSize: 14, flexShrink: 1 },
+  linhaLocal: { flexDirection: 'row', gap: 10, alignItems: 'center', marginBottom: 12 },
+  linkClaro: { color: '#ffffff', fontSize: 14, textDecorationLine: 'underline' },
   caixa: { flexDirection: 'row', gap: 6, backgroundColor: '#fff', borderRadius: 16, padding: 5 },
   input: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: '#18282c' },
   botao: { backgroundColor: C.tinta, borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center' },

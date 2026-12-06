@@ -47,7 +47,13 @@ a { color: var(--tinta-2); }
 .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--ipe); color: var(--tinta); font-weight: 800; display: grid; place-items: center; }
 .partida { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: 14px; color: #cfe0e2; }
 .partida .link { color: #fff; }
-.topo .aviso { color: #ffd7cf; margin: 6px 0 0; }
+.topo .aviso { color: #ffe9a8; margin: 6px 0 0; font-size: 13px; }
+.partida-rotulo { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.local-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.local-opcoes .chip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); color: #fff; }
+.local-endereco { display: flex; gap: 4px; width: 100%; }
+.local-endereco input { flex: 1; min-width: 0; border: 0; border-radius: 9px; padding: 7px 10px; font-size: 14px; }
+.local-endereco button { border: 0; border-radius: 9px; padding: 0 12px; background: var(--ipe); color: var(--tinta); font-weight: 700; }
 .abas { display: flex; gap: 2px; margin-top: 14px; }
 .abas button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; color: #b9cfd2;
   padding: 10px 6px 12px; font-weight: 600; font-size: 14px; border-bottom: 3px solid transparent; }
@@ -240,6 +246,7 @@ a { color: var(--tinta-2); }
 .ponto { stroke: #ffffff; stroke-width: 1.5; fill: #6b8f71; fill-opacity: 0.75; }
 .ponto-museu { fill: #6a5a8c; }
 .ponto-igreja { fill: #8a7a6a; }
+.precisao { stroke: var(--web); stroke-width: 1; fill: var(--web); fill-opacity: .08; }
 .origem { stroke: #ffffff; stroke-width: 3; fill: var(--web); fill-opacity: 1; }
 .rota { stroke: var(--tinta); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; fill: none; }
 .marcador { stroke: var(--tinta); stroke-width: 3; fill: var(--erro); fill-opacity: .9; }
