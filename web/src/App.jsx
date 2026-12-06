@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   buscarCategorias, buscarLugares, buscarPontos, buscaNatural, buscarRecomendacoes, registrarInteracao,
-  gerarRoteiro, guardarToken, quemSouEu, temToken, procurarNaWeb, geocodificar,
+  gerarRoteiro, guardarToken, quemSouEu, temToken, procurarNaWeb, geocodificar, sugerirEnderecos,
 } from './api.js';
 import { Roteiro } from './componentes/Roteiro.jsx';
 import { ParaVoce } from './componentes/ParaVoce.jsx';
@@ -12,6 +12,7 @@ import { Detalhes } from './componentes/Detalhes.jsx';
 import { Mapa } from './componentes/Mapa.jsx';
 import { Entrar } from './componentes/Entrar.jsx';
 import { Painel } from './componentes/Painel.jsx';
+import { DetalhesPonto } from './componentes/DetalhesPonto.jsx';
 import { Icone, COR_CATEGORIA } from './componentes/Icones.jsx';
 
 // Ponto de partida padrão: centro de Uberaba.
@@ -43,6 +44,7 @@ export default function App() {
   const [erro, setErro] = useState('');
   const [selecionadoId, setSelecionadoId] = useState(null);
   const [avisoLocal, setAvisoLocal] = useState('');
+  const [pontoId, setPontoId] = useState(null);           // praça/parque/museu aberto no painel
   const [modo, setModo] = useState('buscar');              // 'buscar' | 'paravoce' | 'roteiro' | 'painel'
 
   const categorias = todasCategorias.filter((x) => x.tipo === 'estabelecimento').map((x) => x.nome);
@@ -96,7 +98,7 @@ export default function App() {
   useEffect(() => { if (usuario) carregarRecs(); }, [usuario, origem]); // eslint-disable-line
   useEffect(() => { if (modo === 'paravoce') carregarRecs(); }, [modo]); // eslint-disable-line
   const curtir = async (id) => { await registrarInteracao(id, 'curtiu').catch(() => {}); carregarRecs(); };
-  const abrirLugar = (id) => { setSelecionadoId(id); if (usuario) registrarInteracao(id, 'visualizou').catch(() => {}); };
+  const abrirLugar = (id) => { setPontoId(null); setSelecionadoId(id); if (usuario) registrarInteracao(id, 'visualizou').catch(() => {}); };
 
   // sugestões de busca vindas do que o sistema aprendeu
   const nomeInteresse = (chave) => (chave.startsWith('tag:') ? chave.slice(4)
@@ -162,6 +164,25 @@ export default function App() {
   const [escolhendoNoMapa, setEscolhendoNoMapa] = useState(false);
   const [endereco, setEndereco] = useState('');
   const [buscandoEndereco, setBuscandoEndereco] = useState(false);
+  const [sugEndereco, setSugEndereco] = useState([]);       // autocompletar: ruas, bairros, lugares
+  const [sugAtiva, setSugAtiva] = useState(-1);
+  useEffect(() => {
+    const q = endereco.trim();
+    if (q.length < 3) { setSugEndereco([]); return undefined; }
+    const t = setTimeout(() => sugerirEnderecos(q).then((r) => { setSugEndereco(r.sugestoes); setSugAtiva(-1); }).catch(() => setSugEndereco([])), 250);
+    return () => clearTimeout(t);
+  }, [endereco]);
+  const escolherSugestao = (s) => {
+    setOrigem({ lat: s.lat, lon: s.lon, rotulo: s.nome });
+    setAvisoLocal(''); setMenuLocal(false); setEndereco(''); setSugEndereco([]);
+  };
+  const teclaEndereco = (e) => {
+    if (!sugEndereco.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setSugAtiva((i) => (i + 1) % sugEndereco.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setSugAtiva((i) => (i <= 0 ? sugEndereco.length - 1 : i - 1)); }
+    else if (e.key === 'Enter' && sugAtiva >= 0) { e.preventDefault(); escolherSugestao(sugEndereco[sugAtiva]); }
+    else if (e.key === 'Escape') setSugEndereco([]);
+  };
   const formatarPrecisao = (m) => (m >= 1000 ? `~${(m / 1000).toFixed(1).replace('.', ',')} km` : `~${Math.round(m)} m`);
 
   const usarMinhaLocalizacao = () => {
@@ -187,11 +208,11 @@ export default function App() {
     try {
       const r = await geocodificar(endereco);
       setOrigem({ lat: r.lat, lon: r.lon, rotulo: r.rotulo });
-      setAvisoLocal(''); setMenuLocal(false); setEndereco('');
+      setAvisoLocal(''); setMenuLocal(false); setEndereco(''); setSugEndereco([]);
     } catch (err) { setAvisoLocal(err.message); } finally { setBuscandoEndereco(false); }
   };
 
-  const trocarModo = (m) => { setModo(m); setSelecionadoId(null); setCliqueMapa(null); };
+  const trocarModo = (m) => { setModo(m); setSelecionadoId(null); setPontoId(null); setCliqueMapa(null); };
   const pedirLogin = (
     <div className="pedir-login">
       <Icone nome="estrela" tamanho={28} />
@@ -201,7 +222,8 @@ export default function App() {
   );
 
   let conteudo;
-  if (selecionadoId && modo !== 'painel') conteudo = <Detalhes id={selecionadoId} voltar={() => setSelecionadoId(null)} />;
+  if (pontoId && modo !== 'painel') conteudo = <DetalhesPonto id={pontoId} voltar={() => setPontoId(null)} selecionarLugar={abrirLugar} />;
+  else if (selecionadoId && modo !== 'painel') conteudo = <Detalhes id={selecionadoId} voltar={() => setSelecionadoId(null)} usuario={usuario} pedirLogin={() => setMostrarEntrar(true)} />;
   else if (modo === 'buscar') {
     conteudo = (
       <>
@@ -252,8 +274,21 @@ export default function App() {
               <button type="button" className="chip" onClick={escolherNoMapa}>Escolher no mapa</button>
               {origem !== CENTRO && <button type="button" className="chip" onClick={() => { setOrigem(CENTRO); setMenuLocal(false); setAvisoLocal(''); }}>Centro de Uberaba</button>}
               <form className="local-endereco" onSubmit={usarEndereco}>
-                <input value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="ou digite um endereço em Uberaba" aria-label="Endereço de partida" minLength={3} />
-                <button type="submit" disabled={buscandoEndereco || endereco.trim().length < 3}>{buscandoEndereco ? '…' : 'OK'}</button>
+                <input value={endereco} onChange={(e) => setEndereco(e.target.value)} onKeyDown={teclaEndereco}
+                  placeholder="digite uma rua, bairro ou lugar em Uberaba" aria-label="Endereço de partida" minLength={3}
+                  role="combobox" aria-expanded={sugEndereco.length > 0} aria-controls="sugestoes-endereco" aria-autocomplete="list"
+                  aria-activedescendant={sugAtiva >= 0 ? `sug-${sugAtiva}` : undefined} autoComplete="off" />
+                <button type="submit" disabled={buscandoEndereco || endereco.trim().length < 3} title="Procurar o endereço exato (com número)">{buscandoEndereco ? '…' : 'OK'}</button>
+                {sugEndereco.length > 0 && (
+                  <ul className="sugestoes" id="sugestoes-endereco" role="listbox">
+                    {sugEndereco.map((s, i) => (
+                      <li key={`${s.tipo}-${s.nome}-${i}`} id={`sug-${i}`} role="option" aria-selected={i === sugAtiva}
+                        className={i === sugAtiva ? 'ativa' : ''} onMouseDown={(e) => { e.preventDefault(); escolherSugestao(s); }}>
+                        <span>{s.nome}</span><small>{{ rua: 'rua', bairro: 'bairro', lugar: 'estabelecimento', ponto: 'praça/parque' }[s.tipo] ?? s.tipo}</small>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </form>
             </div>
           )}
@@ -283,7 +318,8 @@ export default function App() {
                 : escolhendoNoMapa ? (lat, lon) => { setOrigem({ lat, lon, rotulo: 'Ponto escolhido no mapa' }); setEscolhendoNoMapa(false); setAvisoLocal(''); }
                 : null}
               marcador={modo === 'painel' ? cliqueMapa : null}
-              selecionadoId={selecionadoId} selecionar={modo === 'painel' ? () => {} : abrirLugar} />
+              selecionadoId={selecionadoId} selecionar={modo === 'painel' ? () => {} : abrirLugar}
+              selecionarPonto={modo === 'painel' || escolhendoNoMapa ? null : (id) => { setSelecionadoId(null); setPontoId(id); }} />
         <div className="legenda" aria-hidden="true">
           {Object.entries(COR_CATEGORIA).map(([c, cor]) => <span key={c}><i style={{ background: cor }} /> {c}</span>)}
           <span className="legenda-sep"><i className="l-cheio" /> aberto</span>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { buscarDetalhes } from '../api.js';
+import { buscarDetalhes, reivindicar } from '../api.js';
 import { DIAS, dataHora } from '../formatar.js';
 import { SeloFicticio, Situacao } from './Selos.jsx';
 import { Icone, SeloCategoria, corDe } from './Icones.jsx';
@@ -8,9 +8,18 @@ import { dominio } from './CartaoLugar.jsx';
 const ATRIBUTOS = [['pet_friendly', 'Aceita pet'], ['area_externa', 'Área externa'], ['wifi', 'Wi-Fi'], ['acessivel', 'Acessível']];
 const ORIGEM = { ficticio: 'dados de teste', openstreetmap: 'OpenStreetMap', web: 'pesquisa na web', painel: 'cadastrado pelo responsável' };
 
-export function Detalhes({ id, voltar }) {
+export function Detalhes({ id, voltar, usuario, pedirLogin }) {
   const [d, setD] = useState(null);
   const [erro, setErro] = useState('');
+  const [pedido, setPedido] = useState(null);   // null | 'escrevendo' | 'enviado'
+  const [mensagem, setMensagem] = useState('');
+  const [erroPedido, setErroPedido] = useState('');
+  useEffect(() => { setPedido(null); setMensagem(''); setErroPedido(''); }, [id]);
+  const enviarPedido = async (e) => {
+    e.preventDefault();
+    try { await reivindicar(id, mensagem); setPedido('enviado'); setErroPedido(''); }
+    catch (err) { setErroPedido(err.message); }
+  };
   useEffect(() => { setD(null); buscarDetalhes(id).then(setD).catch((e) => setErro(e.message)); }, [id]);
 
   if (erro) return <p className="aviso erro" role="alert">{erro}</p>;
@@ -99,6 +108,31 @@ export function Detalhes({ id, voltar }) {
         <ul className="fontes">
           {fontes.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer">{f.titulo && f.titulo !== f.url ? f.titulo : dominio(f.url)}</a> <small>{dominio(f.url)}</small></li>)}
         </ul>
+      )}
+
+      {!d.tem_responsavel && d.fonte !== 'ficticio' && (
+        <section className="reivindicar">
+          <h3>Este lugar é seu?</h3>
+          {pedido === 'enviado'
+            ? <p className="aviso ok" role="status">Pedido enviado. Quando o administrador confirmar, o lugar aparece no seu Painel e você pode editar horários, informações e eventos.</p>
+            : !usuario
+              ? <p className="nota">Se você é o responsável, <button type="button" className="link" onClick={pedirLogin}>entre ou crie uma conta</button> escolhendo "divulgar meu estabelecimento" para pedir a posse do cadastro.</p>
+              : usuario.papel === 'usuario'
+                ? <p className="nota">Para pedir a posse do cadastro, use uma conta de responsável (opção "divulgar meu estabelecimento" no cadastro).</p>
+                : pedido === 'escrevendo'
+                  ? (
+                    <form className="form-reivindicar" onSubmit={enviarPedido}>
+                      <label>Como o administrador pode confirmar que o lugar é seu?
+                        <textarea rows={3} value={mensagem} maxLength={500} onChange={(e) => setMensagem(e.target.value)}
+                          placeholder="Ex.: sou o dono, telefone (34) 9..., Instagram @..., CNPJ..." required minLength={5} /></label>
+                      {erroPedido && <p className="aviso erro" role="alert">{erroPedido}</p>}
+                      <div className="acoes">
+                        <button type="submit" className="botao">Enviar pedido</button>
+                        <button type="button" className="link" onClick={() => setPedido(null)}>Cancelar</button>
+                      </div>
+                    </form>)
+                  : <button type="button" className="botao claro" onClick={() => setPedido('escrevendo')}>Este lugar é meu</button>}
+        </section>
       )}
     </article>
   );

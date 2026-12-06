@@ -26,7 +26,7 @@ function Clique({ aoClicar }) {
   return null;
 }
 
-export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecionar, rota, aoClicar, marcador }) {
+export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecionar, rota, aoClicar, marcador, selecionarPonto }) {
   const selecionado = resultados?.find((r) => r.id === selecionadoId);
   return (
     <MapContainer center={[origem.lat, origem.lon]} zoom={15} className="mapa" aria-label="Mapa com os resultados">
@@ -42,7 +42,8 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
       {origem.precisao > 50 && <Circle center={[origem.lat, origem.lon]} radius={origem.precisao} pathOptions={{ className: 'precisao' }} />}
 
       {pontos.map((p) => (
-        <CircleMarker key={`p${p.id}`} center={[p.lat, p.lon]} radius={6} pathOptions={{ className: `ponto ponto-${p.tipo}` }}>
+        <CircleMarker key={`p${p.id}`} center={[p.lat, p.lon]} radius={6} pathOptions={{ className: `ponto ponto-${p.tipo}` }}
+          eventHandlers={{ click: () => selecionarPonto?.(p.id) }}>
           <Tooltip>{p.nome}{p.fonte === 'ficticio' ? ' (fictício)' : ''}</Tooltip>
         </CircleMarker>
       ))}

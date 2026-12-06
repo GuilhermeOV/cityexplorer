@@ -81,3 +81,9 @@ export const procurarNaWeb = (texto, origem) =>
 
 // Endereço digitado -> coordenadas (ponto de partida), restrito a Uberaba
 export const geocodificar = (q) => pedir(`/geocodificar?q=${encodeURIComponent(q)}`);
+export const sugerirEnderecos = (q) => pedir(`/geocodificar/sugestoes?q=${encodeURIComponent(q)}`);
+export const detalhesPonto = (id) => pedir(`/pontos-interesse/${id}`);
+// "Este lugar é meu"
+export const reivindicar = (id, mensagem) => pedir(`/estabelecimentos/${id}/reivindicar`, { metodo: 'POST', corpo: { mensagem } });
+export const listarReivindicacoes = () => pedir('/reivindicacoes');
+export const decidirReivindicacao = (id, status) => pedir(`/reivindicacoes/${id}`, { metodo: 'PUT', corpo: { status } });

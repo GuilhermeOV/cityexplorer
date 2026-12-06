@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { excluirEvento, excluirLocal, meusEventos, meusLocais, salvarEvento, salvarHorarios, salvarLocal } from '../api.js';
+import { excluirEvento, excluirLocal, meusEventos, meusLocais, salvarEvento, salvarHorarios, salvarLocal, listarReivindicacoes, decidirReivindicacao } from '../api.js';
 import { DIAS, dataHora } from '../formatar.js';
 import { SeloFicticio } from './Selos.jsx';
 
@@ -28,14 +28,15 @@ export function Painel({ usuario, categorias, cliqueMapa, mostrarNoMapa }) {
   const [local, setLocal] = useState(null);         // em edição (objeto) ou null
   const [horarios, setHorarios] = useState(null);
   const [evento, setEvento] = useState(null);
+  const [pedidos, setPedidos] = useState([]);       // "Este lugar é meu"
   const [msg, setMsg] = useState('');
   const [erro, setErro] = useState('');
 
   const catsLocal = categorias.filter((c) => c.tipo === 'estabelecimento');
   const catsEvento = categorias.filter((c) => c.tipo === 'evento');
 
-  const recarregar = () => Promise.all([meusLocais(), meusEventos()])
-    .then(([l, e]) => { setLocais(l.estabelecimentos); setEventos(e.eventos); mostrarNoMapa(l.estabelecimentos); })
+  const recarregar = () => Promise.all([meusLocais(), meusEventos(), listarReivindicacoes()])
+    .then(([l, e, r]) => { setLocais(l.estabelecimentos); setEventos(e.eventos); setPedidos(r.reivindicacoes); mostrarNoMapa(l.estabelecimentos); })
     .catch((e) => setErro(e.message));
   useEffect(() => { recarregar(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -95,6 +96,12 @@ export function Painel({ usuario, categorias, cliqueMapa, mostrarNoMapa }) {
       estabelecimento_id: est.id, inicio: new Date(evento.inicio).toISOString(), fim: new Date(evento.fim).toISOString(),
       preco: Number(evento.preco) || 0 };
     try { await salvarEvento(evento.id, dados); aviso(evento.id ? 'Evento atualizado.' : 'Evento cadastrado.'); setEvento(null); recarregar(); }
+    catch (err) { falha(err); }
+  };
+
+  const decidir = async (p, status) => {
+    if (status === 'aprovada' && !window.confirm(`Passar "${p.estabelecimento}" para ${p.usuario}? Essa pessoa poderá editar o lugar.`)) return;
+    try { await decidirReivindicacao(p.id, status); aviso(status === 'aprovada' ? 'Pedido aprovado: o lugar agora é do responsável.' : 'Pedido recusado.'); recarregar(); }
     catch (err) { falha(err); }
   };
 
@@ -190,6 +197,25 @@ export function Painel({ usuario, categorias, cliqueMapa, mostrarNoMapa }) {
         </form>
       ) : (
         <>
+          {pedidos.length > 0 && (
+            <>
+              <div className="cab-secao"><h3>{usuario.papel === 'admin' ? 'Pedidos "este lugar é meu"' : 'Seus pedidos de posse'}</h3></div>
+              <ul className="lista-admin">
+                {pedidos.map((p) => (
+                  <li key={p.id}>
+                    <span><strong>{p.estabelecimento}</strong>
+                      <small>{usuario.papel === 'admin' ? `${p.usuario} (${p.email}) · ` : ''}{new Date(p.criado_em).toLocaleDateString('pt-BR')} · <span className={`status-pedido ${p.status}`}>{p.status}</span></small>
+                      {usuario.papel === 'admin' && p.mensagem && <small className="mensagem-pedido">“{p.mensagem}”</small>}</span>
+                    {usuario.papel === 'admin' && p.status === 'pendente' && <>
+                      <button type="button" className="link" onClick={() => decidir(p, 'aprovada')}>Aprovar</button>
+                      <button type="button" className="link perigo" onClick={() => decidir(p, 'recusada')}>Recusar</button>
+                    </>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
           <div className="cab-secao"><h3>Locais</h3><button type="button" className="botao pequeno" onClick={() => abrirLocal(null)}>+ Novo local</button></div>
           <ul className="lista-admin">
             {locais.map((l) => (

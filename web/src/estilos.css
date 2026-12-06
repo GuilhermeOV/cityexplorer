@@ -51,8 +51,15 @@ a { color: var(--tinta-2); }
 .partida-rotulo { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .local-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .local-opcoes .chip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); color: #fff; }
-.local-endereco { display: flex; gap: 4px; width: 100%; }
-.local-endereco input { flex: 1; min-width: 0; border: 0; border-radius: 9px; padding: 7px 10px; font-size: 14px; }
+.local-endereco { display: flex; gap: 4px; width: 100%; position: relative; }
+.sugestoes { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1200; list-style: none; margin: 0; padding: 4px;
+  background: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-height: 280px; overflow-y: auto; }
+.sugestoes li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: 7px;
+  cursor: pointer; color: var(--texto); font-size: 14px; }
+.sugestoes li small { color: #8a9a9d; font-size: 12px; white-space: nowrap; }
+.sugestoes li:hover, .sugestoes li.ativa { background: #eef3f2; }
+.local-endereco input { flex: 1; min-width: 0; border: 0; border-radius: 9px; padding: 7px 10px; font-size: 14px; color: var(--texto); background: #fff; }
+.local-endereco input::placeholder { color: #8a9a9d; }
 .local-endereco button { border: 0; border-radius: 9px; padding: 0 12px; background: var(--ipe); color: var(--tinta); font-weight: 700; }
 .abas { display: flex; gap: 2px; margin-top: 14px; }
 .abas button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; color: #b9cfd2;
@@ -243,7 +250,7 @@ a { color: var(--tinta-2); }
 .raio { stroke: var(--tinta); stroke-width: 1.5; stroke-dasharray: 6 6; fill: var(--tinta); fill-opacity: 0.03; }
 .lugar { cursor: pointer; }
 .lugar-sel { filter: drop-shadow(0 0 6px rgba(245,184,0,.9)); }
-.ponto { stroke: #ffffff; stroke-width: 1.5; fill: #6b8f71; fill-opacity: 0.75; }
+.ponto { stroke: #ffffff; stroke-width: 1.5; fill: #6b8f71; fill-opacity: 0.75; cursor: pointer; }
 .ponto-museu { fill: #6a5a8c; }
 .ponto-igreja { fill: #8a7a6a; }
 .precisao { stroke: var(--web); stroke-width: 1; fill: var(--web); fill-opacity: .08; }
@@ -272,3 +279,13 @@ a { color: var(--tinta-2); }
   .cartao-rodape { padding-left: 14px; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* "Este lugar é meu" */
+.reivindicar { margin-top: 18px; padding: 14px 16px; border: 1px dashed var(--borda, #d9d4cc); border-radius: 12px; background: #fbfaf7; }
+.reivindicar h3 { margin-top: 0; }
+.form-reivindicar textarea { width: 100%; color: var(--texto); background: #fff; }
+.status-pedido { font-weight: 600; }
+.status-pedido.pendente { color: #a46a00; }
+.status-pedido.aprovada { color: #2f7a46; }
+.status-pedido.recusada { color: #a33; }
+.mensagem-pedido { display: block; font-style: italic; }

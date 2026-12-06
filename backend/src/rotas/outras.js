@@ -61,3 +61,24 @@ rotasGerais.get('/pontos-interesse', async (req, res, next) => {
     res.json({ total: rows.length, resultados: rows });
   } catch (e) { next(e); }
 });
+
+// GET /api/pontos-interesse/:id — detalhe de uma praça, parque, museu ou igreja:
+// nome, tipo, origem do dado e os estabelecimentos a até 400 m (os mais perto primeiro).
+rotasGerais.get('/pontos-interesse/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ erro: 'id inválido' });
+    const { rows } = await query(
+      `SELECT id::int, nome, tipo, descricao, fonte, ST_Y(localizacao::geometry) AS lat, ST_X(localizacao::geometry) AS lon
+       FROM pontos_interesse WHERE id = $1`, [id]);
+    if (!rows.length) return res.status(404).json({ erro: 'Ponto de interesse não encontrado' });
+    const perto = await query(
+      `SELECT e.id::int, e.nome, c.nome AS categoria, e.fonte, e.tags,
+              ST_Distance(e.localizacao, p.localizacao)::int AS distancia_m, esta_aberto(e.id) AS aberto,
+              EXISTS (SELECT 1 FROM horarios_funcionamento h WHERE h.estabelecimento_id = e.id) AS horario_informado
+       FROM estabelecimentos e JOIN categorias c ON c.id = e.categoria_id, pontos_interesse p
+       WHERE p.id = $1 AND e.ativo AND ST_DWithin(e.localizacao, p.localizacao, 400)
+       ORDER BY ST_Distance(e.localizacao, p.localizacao) LIMIT 10`, [id]);
+    res.json({ ...rows[0], estabelecimentos_perto: perto.rows });
+  } catch (e) { next(e); }
+});
