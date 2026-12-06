@@ -50,7 +50,24 @@ rotasBuscaNatural.post('/', autenticarOpcional, async (req, res, next) => {
     const { filtros: f, erros } = validarBusca(entrada, categorias);
     if (erros.length) return res.status(400).json({ erro: 'Filtros inválidos', detalhes: erros, interpretacao });
 
-    const resultados = await executarBusca(f);
+    let resultados = await executarBusca(f);
+    let filtrosFinais = f, resposta = resumir(f, resultados), relaxado = null;
+
+    // Nada aberto no horário pedido? Muitos lugares reais não informam horário
+    // (ex.: baladas). Em vez de responder "nada", mostra os que combinam com o
+    // resto do pedido e NÃO informam horário — nunca os que se sabe fechados —
+    // e avisa para confirmar antes de ir.
+    if (!resultados.length && (f.aberto || f.aberto_hoje)) {
+      const { aberto, aberto_hoje, ...semHorario } = f;
+      const alternativos = (await executarBusca(semHorario)).filter((r) => r.horario_informado === false);
+      if (alternativos.length) {
+        resultados = alternativos; filtrosFinais = semHorario; relaxado = 'horario';
+        const n = alternativos.length;
+        resposta = `Nenhum lugar com horário informado atende a esse pedido agora. Mostro ${n} ${n === 1 ? 'lugar que combina' : 'lugares que combinam'} ` +
+          `com o resto do pedido, mas que não ${n === 1 ? 'informa' : 'informam'} o horário: confira antes de ir.`;
+      }
+    }
+
     // Aprendizado: guarda o que o usuário logado pesquisou (alimenta o perfil de interesses).
     if (req.usuario) {
       await query('INSERT INTO buscas (usuario_id, texto, filtros, n_resultados) VALUES ($1, $2, $3, $4)',
@@ -59,8 +76,9 @@ rotasBuscaNatural.post('/', autenticarOpcional, async (req, res, next) => {
     res.json({
       texto,
       interpretacao,                 // o que a IA (ou as regras) entendeu
-      filtros_aplicados: f,          // o que passou pela validação
-      resposta: resumir(f, resultados),
+      filtros_aplicados: filtrosFinais, // o que passou pela validação (sem o horário, se foi relaxado)
+      relaxado,                      // 'horario' quando o filtro de horário foi tirado por falta de dados
+      resposta,
       total: resultados.length,
       resultados,
     });

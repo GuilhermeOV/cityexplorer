@@ -1,0 +1,3272 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API 0.7.62.11 87bfad18",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-06T22:47:57Z",
+  "timestamp_areas_base": "2026-11-29T19:04:14Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 2313560680,
+   "lat": -19.7732998,
+   "lon": -47.9501157,
+   "tags": {
+    "name": "Museu Chico Xavier",
+    "tourism": "museum"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2511477967,
+   "lat": -19.7438341,
+   "lon": -47.9350742,
+   "tags": {
+    "amenity": "place_of_worship",
+    "name": "Igreja Santa Terezinha",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2629963334,
+   "lat": -19.7456123,
+   "lon": -47.9387642,
+   "tags": {
+    "addr:housenumber": "60",
+    "addr:street": "Avenida Santos Dumont",
+    "amenity": "fast_food",
+    "brand": "Habib's",
+    "brand:wikidata": "Q2504930",
+    "cuisine": "middle_eastern",
+    "name": "Habib's",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2629963336,
+   "lat": -19.7427884,
+   "lon": -47.9399089,
+   "tags": {
+    "amenity": "fast_food",
+    "name": "Up's Lanches"
+   }
+  },
+  {
+   "type": "node",
+   "id": 2697223326,
+   "lat": -19.7292866,
+   "lon": -47.94343,
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "143",
+    "addr:postcode": "38066-542",
+    "addr:street": "Rua Tenente Coronel João Vieira da Silva",
+    "amenity": "restaurant",
+    "cuisine": "Doces_Finos,_Bem Casados e Cup Cakes",
+    "name": "Giovanna Izzo Doces Finos"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3358309084,
+   "lat": -19.7628856,
+   "lon": -47.910205,
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:street": "Rua Benjamin Bernadino da Costa",
+    "addr:suburb": "Orlando Costa Telles 1",
+    "amenity": "restaurant",
+    "capacity": "30",
+    "cuisine": "frango,salpicão,maionese,feijão,lasanha,arroz,etc.",
+    "name": "Rotisseria Sabor Expresso",
+    "smoking": "outside",
+    "takeaway": "only"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3376453612,
+   "lat": -19.7494085,
+   "lon": -47.9313313,
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:street": "Rua Sete de Abril",
+    "amenity": "place_of_worship",
+    "denomination": "catholic",
+    "name": "Igreja de Santa Rita",
+    "religion": "christian",
+    "wikidata": "Q10300215",
+    "wikipedia": "pt:Igreja Santa Rita"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3385395459,
+   "lat": -19.7584061,
+   "lon": -47.9287902,
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:street": "Rua Campos Sales",
+    "amenity": "restaurant",
+    "name": "Restaurante e Choperia Zero Grau"
+   }
+  },
+  {
+   "type": "node",
+   "id": 3918886552,
+   "lat": -19.7589367,
+   "lon": -47.9033347,
+   "tags": {
+    "amenity": "pub",
+    "name": "Rotátoria do Açai"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4251319600,
+   "lat": -19.7526695,
+   "lon": -47.9640627,
+   "tags": {
+    "addr:housenumber": "1107",
+    "addr:postcode": "38055500",
+    "amenity": "cafe",
+    "name": "Kold Snow Açaí"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4306888831,
+   "lat": -19.763982,
+   "lon": -47.9750838,
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4548399390,
+   "lat": -19.7307716,
+   "lon": -47.9078254,
+   "tags": {
+    "addr:housenumber": "111",
+    "addr:street": "lauro fontoura",
+    "tourism": "attraction"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5207501222,
+   "lat": -19.7548956,
+   "lon": -47.916419,
+   "tags": {
+    "amenity": "bar",
+    "name": "Recanto do Lago"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5208415422,
+   "lat": -19.7429479,
+   "lon": -47.9398768,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Delícias de Minas"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5208415424,
+   "lat": -19.747519,
+   "lon": -47.9370896,
+   "tags": {
+    "amenity": "fast_food",
+    "name": "O Rei do Pão de Queijo"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5208417623,
+   "lat": -19.7417965,
+   "lon": -47.9408184,
+   "tags": {
+    "amenity": "bar",
+    "name": "Central Pub"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5208432822,
+   "lat": -19.7501578,
+   "lon": -47.9337146,
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "cuisine": "sandwich",
+    "name": "Subway",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5209444721,
+   "lat": -19.7469361,
+   "lon": -47.9310268,
+   "tags": {
+    "addr:housenumber": "96",
+    "addr:street": "Rua Antônio Sebastião Costa",
+    "addr:suburb": "Estados Unidos",
+    "amenity": "bar",
+    "name": "Laboratório 96"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5210589848,
+   "lat": -19.7571088,
+   "lon": -47.9303425,
+   "tags": {
+    "amenity": "restaurant",
+    "diet:vegan": "yes",
+    "name": "Manjericão"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5210589849,
+   "lat": -19.7567803,
+   "lon": -47.9318084,
+   "tags": {
+    "amenity": "fast_food",
+    "name": "Atheliê da Esfiha"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5210872727,
+   "lat": -19.758464,
+   "lon": -47.9285288,
+   "tags": {
+    "amenity": "ice_cream",
+    "name": "Kuka Freska"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5210872728,
+   "lat": -19.7590812,
+   "lon": -47.9292155,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "pizza"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5211326421,
+   "lat": -19.7482043,
+   "lon": -47.9224815,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "Mr. Lee"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212307529,
+   "lat": -19.7596978,
+   "lon": -47.9566496,
+   "tags": {
+    "alt_name": "A Fábrica",
+    "amenity": "cafe",
+    "name": "Sabor di Casa"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212316524,
+   "lat": -19.7643582,
+   "lon": -47.9605742,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Toca da Massa"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212327221,
+   "lat": -19.7698035,
+   "lon": -47.94662,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Cupim Grill"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212327222,
+   "lat": -19.7691859,
+   "lon": -47.9467402,
+   "tags": {
+    "amenity": "cafe",
+    "name": "Leandrini"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212436026,
+   "lat": -19.7512306,
+   "lon": -47.9443366,
+   "tags": {
+    "amenity": "fast_food",
+    "check_date": "2026-07-16",
+    "name": "Pastéis da Nonna",
+    "outdoor_seating": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212442623,
+   "lat": -19.7547935,
+   "lon": -47.9299128,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Alkimim"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212443121,
+   "lat": -19.7483391,
+   "lon": -47.9404018,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Tatsumi"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212443524,
+   "lat": -19.7569199,
+   "lon": -47.9304605,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Sabor di Casa"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212857751,
+   "lat": -19.7559275,
+   "lon": -47.9298691,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Di Casa"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212857753,
+   "lat": -19.7545328,
+   "lon": -47.9298754,
+   "tags": {
+    "amenity": "cafe",
+    "name": "Expresso"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212857754,
+   "lat": -19.7508674,
+   "lon": -47.9315655,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Cozinha D'Oro"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5212857756,
+   "lat": -19.7510084,
+   "lon": -47.9322605,
+   "tags": {
+    "amenity": "pub",
+    "name": "Bar do Zequinha"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5213275123,
+   "lat": -19.7691619,
+   "lon": -47.9503359,
+   "tags": {
+    "amenity": "fast_food"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5213275421,
+   "lat": -19.7724095,
+   "lon": -47.9571729,
+   "tags": {
+    "amenity": "pub",
+    "name": "Bar do Beto"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5214652324,
+   "lat": -19.7512754,
+   "lon": -47.9268878,
+   "tags": {
+    "addr:housenumber": "2618",
+    "addr:street": "Avenida Leopoldino de Oliveira",
+    "amenity": "fast_food",
+    "cuisine": "açaí",
+    "name": "Sabores do Açaí"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5228323109,
+   "lat": -19.7477189,
+   "lon": -47.948181,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Casa Blanca"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5228323421,
+   "lat": -19.747903,
+   "lon": -47.9465466,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Eskina 379"
+   }
+  },
+  {
+   "type": "node",
+   "id": 5482222823,
+   "lat": -19.7241817,
+   "lon": -47.936938,
+   "tags": {
+    "addr:housenumber": "276",
+    "addr:street": "Avenida Sargento Wilson Damaceno de Macedo",
+    "amenity": "fast_food",
+    "name": "Absolut Festas e Eventos"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6174789766,
+   "lat": -19.7654912,
+   "lon": -47.9037812,
+   "tags": {
+    "amenity": "ice_cream",
+    "name": "Açaí da Keka"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6174789767,
+   "lat": -19.7654011,
+   "lon": -47.9036131,
+   "tags": {
+    "amenity": "ice_cream",
+    "name": "Bonofruta Sorveteria e Açaí"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6174789768,
+   "lat": -19.7655109,
+   "lon": -47.9026791,
+   "tags": {
+    "amenity": "fast_food",
+    "name": "El Shadday"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6174789772,
+   "lat": -19.7654999,
+   "lon": -47.9035477,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Marmitex X"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6174789773,
+   "lat": -19.7655615,
+   "lon": -47.9029032,
+   "tags": {
+    "amenity": "pub",
+    "name": "Ponto X"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6380038251,
+   "lat": -19.7329741,
+   "lon": -47.9323056,
+   "tags": {
+    "amenity": "place_of_worship",
+    "name": "Igreja São Judas Tadeu",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6380038253,
+   "lat": -19.7436917,
+   "lon": -47.9318073,
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "Bob's",
+    "brand:wikidata": "Q1392113",
+    "brand:wikipedia": "en:Bob's",
+    "cuisine": "burger",
+    "name": "Bob's",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6380038254,
+   "lat": -19.7488657,
+   "lon": -47.9346334,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Ki Delícia"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6380322230,
+   "lat": -19.7557058,
+   "lon": -47.9439416,
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "151",
+    "addr:postcode": "38020120",
+    "addr:street": "Rua Boa Esperança",
+    "amenity": "restaurant",
+    "cuisine": "pizza;regional",
+    "internet_access": "yes",
+    "name": "nenê restaurante e pizzaria",
+    "opening_hours": "09:00-21:00",
+    "outdoor_seating": "no",
+    "takeaway": "yes",
+    "website": "https://www.facebook.com/pages/category/Pizza-Place/Nen%C3%AA-Restaurante-e-Pizzaria-1592052694187878/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6380332281,
+   "lat": -19.7556369,
+   "lon": -47.9438287,
+   "tags": {
+    "addr:postcode": "38020-120",
+    "addr:street": "Rua Tenente Joaquim Rosa",
+    "amenity": "fast_food",
+    "cuisine": "pastel;bebidas;regional",
+    "drive_through": "no",
+    "name": "Pastelaria",
+    "opening_hours": "Mo-Fr 18:00-23:00",
+    "outdoor_seating": "yes",
+    "smoking": "outside",
+    "takeaway": "no"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9353166602,
+   "lat": -19.8320433,
+   "lon": -47.876878,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Restaurante Ranhão"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12165901482,
+   "lat": -19.7573747,
+   "lon": -47.910639,
+   "tags": {
+    "amenity": "place_of_worship",
+    "name": "Capela Santa Clara",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "node",
+   "id": 12741910747,
+   "lat": -19.7527346,
+   "lon": -47.9383284,
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "271",
+    "addr:postcode": "38010-230",
+    "addr:street": "Rua Olegário Maciel",
+    "addr:suburb": "Centro",
+    "amenity": "bar",
+    "name": "Geremia bar"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13302699001,
+   "lat": -19.7436864,
+   "lon": -47.9310745,
+   "tags": {
+    "amenity": "pub",
+    "name": "Brejo Bar",
+    "website:menu": "https://brejo-bar.goomer.app/menu"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13364159223,
+   "lat": -19.7437747,
+   "lon": -47.9392013,
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "4252",
+    "addr:postcode": "3",
+    "addr:street": "Av. Leopoldino de Oliveira",
+    "addr:suburb": "Fabrício",
+    "amenity": "restaurant",
+    "name": "DuBrasil Soluções",
+    "opening_hours": "Mo-Fr 08:00-18:00",
+    "phone": "+55 34 3322 8500",
+    "website": "https://www.dubrasilsolucoes.com.br"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022509463,
+   "lat": -19.7437418,
+   "lon": -47.932867,
+   "tags": {
+    "amenity": "cafe",
+    "check_date": "2026-07-16",
+    "name": "Santo Aroma Café",
+    "wheelchair": "no"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022509464,
+   "lat": -19.7534939,
+   "lon": -47.9482958,
+   "tags": {
+    "amenity": "fast_food",
+    "check_date": "2026-07-16",
+    "cuisine": "mexican",
+    "diet:vegetarian": "yes",
+    "drive_through": "no",
+    "name": "El Patrón"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022509465,
+   "lat": -19.7540079,
+   "lon": -47.9481603,
+   "tags": {
+    "amenity": "restaurant",
+    "check_date": "2026-07-16",
+    "cuisine": "sushi",
+    "name": "Sushi Loko"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022509468,
+   "lat": -19.753064,
+   "lon": -47.9386071,
+   "tags": {
+    "amenity": "cafe",
+    "check_date": "2026-07-16",
+    "name": "La Trattoriaa Café",
+    "outdoor_seating": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022542533,
+   "lat": -19.7373549,
+   "lon": -47.9444872,
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "cuisine": "burger",
+    "name": "McDonald's",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022542534,
+   "lat": -19.7374228,
+   "lon": -47.9444983,
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "Burger King",
+    "brand:wikidata": "Q177054",
+    "cuisine": "burger",
+    "name": "Burger King",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022542558,
+   "lat": -19.7540432,
+   "lon": -47.9482012,
+   "tags": {
+    "amenity": "fast_food",
+    "cuisine": "italian",
+    "name": "Itália no Box"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022586017,
+   "lat": -19.7539481,
+   "lon": -47.9479807,
+   "tags": {
+    "amenity": "cafe",
+    "cuisine": "bubble_tea",
+    "name": "Bubble Mix Tea"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022601222,
+   "lat": -19.7514193,
+   "lon": -47.9447435,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "name": "Mangiare Ristorante Italiano"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022601223,
+   "lat": -19.7476003,
+   "lon": -47.9395988,
+   "tags": {
+    "addr:housenumber": "222",
+    "addr:street": "Avenida Santos Dumont",
+    "amenity": "restaurant",
+    "cuisine": "poke",
+    "name": "Mana Poke"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14022601224,
+   "lat": -19.7478879,
+   "lon": -47.9395123,
+   "tags": {
+    "addr:housenumber": "257",
+    "addr:street": "Avenida Santos Dumont",
+    "amenity": "restaurant",
+    "diet:gluten_free": "yes",
+    "diet:lactose_free": "yes",
+    "diet:vegan": "yes",
+    "diet:vegetarian": "yes",
+    "name": "Empório Cerejeira"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14027149052,
+   "lat": -19.7528789,
+   "lon": -47.9477447,
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "Domino's",
+    "brand:wikidata": "Q839466",
+    "check_date": "2026-07-17",
+    "cuisine": "pizza",
+    "name": "Domino's",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14027149056,
+   "lat": -19.7746943,
+   "lon": -47.9626439,
+   "tags": {
+    "check_date": "2026-07-18",
+    "museum": "person",
+    "name": "Memorial Chico Xavier",
+    "tourism": "museum",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14027149058,
+   "lat": -19.7670634,
+   "lon": -47.9473596,
+   "tags": {
+    "amenity": "restaurant",
+    "check_date": "2026-07-18",
+    "cuisine": "steak_house",
+    "name": "Picanha do Dodô"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14027230301,
+   "lat": -19.7472601,
+   "lon": -47.7416986,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Toca Restaurante",
+    "toilets": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14028789782,
+   "lat": -19.745938,
+   "lon": -47.7412188,
+   "tags": {
+    "check_date": "2026-07-19",
+    "name": "Toca Park",
+    "tourism": "museum"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14028838608,
+   "lat": -19.7439971,
+   "lon": -47.7423391,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Restaurante Estação Peirópolis"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14028972464,
+   "lat": -19.7531125,
+   "lon": -47.9316832,
+   "tags": {
+    "amenity": "fast_food",
+    "cuisine": "açaí",
+    "name": "Ice & Berry"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14028976611,
+   "lat": -19.7493573,
+   "lon": -47.9312932,
+   "tags": {
+    "name": "Museu de Arte Sacra de Uberaba",
+    "tourism": "museum"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14029287067,
+   "lat": -19.7479624,
+   "lon": -47.9325323,
+   "tags": {
+    "addr:housenumber": "77",
+    "addr:postcode": "38010-140",
+    "addr:street": "Rua Segismundo Mendes",
+    "amenity": "fast_food",
+    "cuisine": "burger",
+    "diet:vegetarian": "yes",
+    "name": "Dom Bacon",
+    "website": "https://dombacon.saipos.com/",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14029287068,
+   "lat": -19.7475266,
+   "lon": -47.932295,
+   "tags": {
+    "addr:housenumber": "12",
+    "addr:street": "Rua Segismundo Mendes",
+    "amenity": "ice_cream",
+    "name": "Cascata Sorveteria e Lanchonete"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14031713719,
+   "lat": -19.7725541,
+   "lon": -47.9469466,
+   "tags": {
+    "amenity": "restaurant",
+    "check_date": "2026-07-21",
+    "diet:vegetarian": "yes",
+    "name": "Skinão"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14031713722,
+   "lat": -19.7719716,
+   "lon": -47.9407656,
+   "tags": {
+    "amenity": "restaurant",
+    "check_date": "2026-07-21",
+    "name": "Stilo Mineiro"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14039996542,
+   "lat": -19.7533305,
+   "lon": -47.9208081,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "diet:vegetarian": "yes",
+    "name": "Cebola Restaurante"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14039996547,
+   "lat": -19.7537485,
+   "lon": -47.9206679,
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "McDonald's",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14039996548,
+   "lat": -19.7544589,
+   "lon": -47.9188632,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Restaurante Serve Bem"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14040191152,
+   "lat": -19.7480865,
+   "lon": -47.9463764,
+   "tags": {
+    "amenity": "cafe",
+    "brand": "Cheirin Bão",
+    "brand:wikidata": "Q140672648",
+    "check_date": "2026-07-21",
+    "name": "Cheirin Bão",
+    "outdoor_seating": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14040191153,
+   "lat": -19.7456251,
+   "lon": -47.94368,
+   "tags": {
+    "amenity": "bar",
+    "check_date": "2026-07-21",
+    "name": "Esquina do Pato"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14041406229,
+   "lat": -19.7624601,
+   "lon": -47.9588816,
+   "tags": {
+    "addr:housenumber": "2929",
+    "addr:street": "Avenida Santos Dumont",
+    "amenity": "restaurant",
+    "cuisine": "barbecue",
+    "name": "Dumont Espeteria"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14041406242,
+   "lat": -19.7597156,
+   "lon": -47.9570261,
+   "tags": {
+    "addr:housenumber": "2524",
+    "addr:street": "Avenida Santos Dumont",
+    "amenity": "place_of_worship",
+    "denomination": "roman_catholic",
+    "name": "Paróquia Santa Maria Mãe da Igreja",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14041406244,
+   "lat": -19.7567268,
+   "lon": -47.9455642,
+   "tags": {
+    "amenity": "cafe",
+    "name": "Vovó Tuta"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14045999143,
+   "lat": -19.748291,
+   "lon": -47.9461376,
+   "tags": {
+    "amenity": "ice_cream",
+    "name": "JAH Açaí"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14045999157,
+   "lat": -19.7484291,
+   "lon": -47.9464215,
+   "tags": {
+    "amenity": "bar",
+    "name": "Crafter's Beer & Beef"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14045999160,
+   "lat": -19.7495386,
+   "lon": -47.9452476,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "Takanori"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14062282364,
+   "lat": -19.7502744,
+   "lon": -47.9494238,
+   "tags": {
+    "amenity": "cafe",
+    "name": "Cestaria Pães e Sabores"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14062282365,
+   "lat": -19.7502027,
+   "lon": -47.9492832,
+   "tags": {
+    "amenity": "bar",
+    "name": "Recanto da Praça",
+    "outdoor_seating": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14111122802,
+   "lat": -19.7434888,
+   "lon": -47.9310876,
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "851",
+    "addr:postcode": "38010-020",
+    "addr:street": "Rua Artur Machado",
+    "addr:suburb": "Centro",
+    "amenity": "restaurant",
+    "cuisine": "regional;sandwich;brazilian",
+    "name": "Choperia do Mário",
+    "phone": "+55 34 3332 7671",
+    "website": "https://www.choperiadomario.com.br"
+   }
+  },
+  {
+   "type": "node",
+   "id": 14401987997,
+   "lat": -19.7591686,
+   "lon": -47.9282948,
+   "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "roman_catholic",
+    "name": "Basílica Nossa Senhora da Abadia",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 31577002,
+   "center": {
+    "lat": -19.7935266,
+    "lon": -48.16196
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 163175069,
+   "center": {
+    "lat": -19.7579451,
+    "lon": -47.9659032
+   },
+   "tags": {
+    "access": "yes",
+    "bicycle": "dismount",
+    "foot": "designated",
+    "leisure": "park",
+    "motor_vehicle": "no",
+    "name": "Praça Por-do-Sol",
+    "surface": "cobblestone"
+   }
+  },
+  {
+   "type": "way",
+   "id": 163175088,
+   "center": {
+    "lat": -19.768098,
+    "lon": -47.9472017
+   },
+   "tags": {
+    "alt_name": "Exposição",
+    "leisure": "park",
+    "name": "Parque Fernando Costa"
+   }
+  },
+  {
+   "type": "way",
+   "id": 166850613,
+   "center": {
+    "lat": -19.750122,
+    "lon": -47.936544
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Rui Barbosa"
+   }
+  },
+  {
+   "type": "way",
+   "id": 177395854,
+   "center": {
+    "lat": -19.7504055,
+    "lon": -47.9130447
+   },
+   "tags": {
+    "alt_name": "Piscinão",
+    "leisure": "park",
+    "name": "Parque das Acácias"
+   }
+  },
+  {
+   "type": "way",
+   "id": 177501157,
+   "center": {
+    "lat": -19.7748547,
+    "lon": -47.9647932
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Mata do Carrinho",
+    "source": "bing"
+   }
+  },
+  {
+   "type": "way",
+   "id": 178408912,
+   "center": {
+    "lat": -19.7183104,
+    "lon": -47.9602393
+   },
+   "tags": {
+    "alt_name": "Parque das Barrigudas",
+    "leisure": "park",
+    "name": "Parque das Barrigudas"
+   }
+  },
+  {
+   "type": "way",
+   "id": 205419286,
+   "center": {
+    "lat": -19.7478281,
+    "lon": -47.9357327
+   },
+   "tags": {
+    "access": "permissive",
+    "bicycle": "no",
+    "foot": "yes",
+    "leisure": "park",
+    "motor_vehicle": "no",
+    "name": "Praça Henrique Krugger",
+    "surface": "cobblestone"
+   }
+  },
+  {
+   "type": "way",
+   "id": 213510950,
+   "center": {
+    "lat": -19.7592295,
+    "lon": -47.927609
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "catholic",
+    "name": "Paróquia Nossa Senhora da Abadia",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 220589431,
+   "center": {
+    "lat": -19.7440203,
+    "lon": -47.9354216
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Santa Terezinha"
+   }
+  },
+  {
+   "type": "way",
+   "id": 222385596,
+   "center": {
+    "lat": -19.7523885,
+    "lon": -47.9477613
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "roman_catholic",
+    "name": "Santuario Nossa Senhora da Medalha Milagrosa",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 234456339,
+   "center": {
+    "lat": -19.6856287,
+    "lon": -47.6751464
+   },
+   "tags": {
+    "amenity": "restaurant",
+    "building": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 242475191,
+   "center": {
+    "lat": -19.7694273,
+    "lon": -47.930556
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 243781399,
+   "center": {
+    "lat": -19.7474192,
+    "lon": -47.9314014
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Comendador Quintino"
+   }
+  },
+  {
+   "type": "way",
+   "id": 243947290,
+   "center": {
+    "lat": -19.7505668,
+    "lon": -47.9491567
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Graziela Soares"
+   }
+  },
+  {
+   "type": "way",
+   "id": 243947873,
+   "center": {
+    "lat": -19.7469195,
+    "lon": -47.953735
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Leda Juliano Campos"
+   }
+  },
+  {
+   "type": "way",
+   "id": 243948053,
+   "center": {
+    "lat": -19.7439551,
+    "lon": -47.9528844
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Dona Cinira Bracarense"
+   }
+  },
+  {
+   "type": "way",
+   "id": 243954540,
+   "center": {
+    "lat": -19.7452019,
+    "lon": -47.9589406
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça da Ressureição"
+   }
+  },
+  {
+   "type": "way",
+   "id": 243962193,
+   "center": {
+    "lat": -19.7310242,
+    "lon": -47.9719871
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Julieta Castro Cunha"
+   }
+  },
+  {
+   "type": "way",
+   "id": 244288589,
+   "center": {
+    "lat": -19.7343869,
+    "lon": -47.9388193
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Magalhães Pinto"
+   }
+  },
+  {
+   "type": "way",
+   "id": 244297337,
+   "center": {
+    "lat": -19.7377846,
+    "lon": -47.9239934
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Doutor José Pereira Rebouças"
+   }
+  },
+  {
+   "type": "way",
+   "id": 309404918,
+   "center": {
+    "lat": -19.7613766,
+    "lon": -47.9037645
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça da República"
+   }
+  },
+  {
+   "type": "way",
+   "id": 320660522,
+   "center": {
+    "lat": -19.7782518,
+    "lon": -47.9452357
+   },
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Churrascaria Zebu",
+    "smoking": "no",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 321377178,
+   "center": {
+    "lat": -19.7442903,
+    "lon": -47.7424457
+   },
+   "tags": {
+    "building": "yes",
+    "fee": "no",
+    "name": "Museu dos Dinossauros",
+    "opening_hours": "Tu-Su 08:00-17:00; Mo off; Jan Mo 08:00-17:00; Jul Mo 08:00-17:00; Dec Mo 08:00-17:00",
+    "tourism": "museum",
+    "website": "https://www.uftm.edu.br/museudosdinossauros",
+    "wikidata": "Q10333961",
+    "wikipedia": "pt:Museu dos Dinossauros"
+   }
+  },
+  {
+   "type": "way",
+   "id": 321377180,
+   "center": {
+    "lat": -19.7429528,
+    "lon": -47.7431155
+   },
+   "tags": {
+    "building": "yes",
+    "name": "Museu Paleontológico",
+    "tourism": "museum"
+   }
+  },
+  {
+   "type": "way",
+   "id": 331841867,
+   "center": {
+    "lat": -19.757509,
+    "lon": -47.9017659
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Escoteiro Caio Vianna Martins"
+   }
+  },
+  {
+   "type": "way",
+   "id": 331841870,
+   "center": {
+    "lat": -19.7701855,
+    "lon": -47.925514
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Custódio Guimarães"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377764446,
+   "center": {
+    "lat": -19.7267488,
+    "lon": -47.9144753
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Vicente Araújo de Souza (Praça do Bom Preço)"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377764449,
+   "center": {
+    "lat": -19.7239587,
+    "lon": -47.9163537
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377764450,
+   "center": {
+    "lat": -19.7272649,
+    "lon": -47.9164831
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377764452,
+   "center": {
+    "lat": -19.7321542,
+    "lon": -47.9252599
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Santa Adélia"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377765733,
+   "center": {
+    "lat": -19.7565684,
+    "lon": -47.895259
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Niza Nunes Guaritá"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377770055,
+   "center": {
+    "lat": -19.7512696,
+    "lon": -47.9205914
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377770057,
+   "center": {
+    "lat": -19.7435543,
+    "lon": -47.9147296
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377770064,
+   "center": {
+    "lat": -19.7394679,
+    "lon": -47.9092467
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377770075,
+   "center": {
+    "lat": -19.7257874,
+    "lon": -47.9348665
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377770078,
+   "center": {
+    "lat": -19.729836,
+    "lon": -47.93549
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Manoel Inocêncio Ferreira"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377770080,
+   "center": {
+    "lat": -19.7469909,
+    "lon": -47.9245575
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Carlos Gomes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377773049,
+   "center": {
+    "lat": -19.7626774,
+    "lon": -47.9128731
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Altamiro de Deus"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377773052,
+   "center": {
+    "lat": -19.771747,
+    "lon": -47.9218228
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça São José"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377773056,
+   "center": {
+    "lat": -19.7738689,
+    "lon": -47.9297545
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377773057,
+   "center": {
+    "lat": -19.7716125,
+    "lon": -47.9337388
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça São Jorge"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377773069,
+   "center": {
+    "lat": -19.7640328,
+    "lon": -47.9254111
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Roque do Biju"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377773085,
+   "center": {
+    "lat": -19.7752914,
+    "lon": -47.9124599
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça João Sem Teto---"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377779623,
+   "center": {
+    "lat": -19.760109,
+    "lon": -47.9410522
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Jorge Frange"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377779626,
+   "center": {
+    "lat": -19.7456543,
+    "lon": -47.9429901
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Dom Eduardo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 377781385,
+   "center": {
+    "lat": -19.7736253,
+    "lon": -47.9421442
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Paróquia Santa Luzia---"
+   }
+  },
+  {
+   "type": "way",
+   "id": 428641556,
+   "center": {
+    "lat": -19.7036939,
+    "lon": -47.651233
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 428641571,
+   "center": {
+    "lat": -19.7015911,
+    "lon": -47.6524253
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 499325009,
+   "center": {
+    "lat": -19.7618501,
+    "lon": -47.8831223
+   },
+   "tags": {
+    "place": "square"
+   }
+  },
+  {
+   "type": "way",
+   "id": 538060282,
+   "center": {
+    "lat": -19.7635536,
+    "lon": -47.9346853
+   },
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "1443",
+    "addr:postcode": "38022-200",
+    "addr:street": "Avenida Guilherme Ferreira",
+    "addr:suburb": "São Benedito",
+    "leisure": "park",
+    "name": "Parque Mata do Ipê",
+    "wikidata": "Q10345543",
+    "wikipedia": "pt:Parque ecológico Mata do Ipê"
+   }
+  },
+  {
+   "type": "way",
+   "id": 538336170,
+   "center": {
+    "lat": -19.7590637,
+    "lon": -47.9286514
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Nossa Senhora da Abadia"
+   }
+  },
+  {
+   "type": "way",
+   "id": 538336174,
+   "center": {
+    "lat": -19.7511754,
+    "lon": -47.9194486
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 538532722,
+   "center": {
+    "lat": -19.7489445,
+    "lon": -47.9210793
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Ouvidio Fernandes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 539078153,
+   "center": {
+    "lat": -19.7419048,
+    "lon": -47.9373332
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Estevão Pucci"
+   }
+  },
+  {
+   "type": "way",
+   "id": 540426128,
+   "center": {
+    "lat": -19.7454952,
+    "lon": -47.9613154
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 548620245,
+   "center": {
+    "lat": -19.7717916,
+    "lon": -47.9695551
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Parque Estrela da Vitória"
+   }
+  },
+  {
+   "type": "way",
+   "id": 569429693,
+   "center": {
+    "lat": -19.7952609,
+    "lon": -48.1624214
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça José Inácio Silveira"
+   }
+  },
+  {
+   "type": "way",
+   "id": 598097699,
+   "center": {
+    "lat": -19.7941193,
+    "lon": -48.1625325
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 599578599,
+   "center": {
+    "lat": -19.7509877,
+    "lon": -47.9372637
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Catedral Metropolitana de Uberaba",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621769232,
+   "center": {
+    "lat": -19.7475771,
+    "lon": -47.9557729
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Absalão"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621769233,
+   "center": {
+    "lat": -19.747288,
+    "lon": -47.9556533
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621769234,
+   "center": {
+    "lat": -19.7474104,
+    "lon": -47.9558046
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621769235,
+   "center": {
+    "lat": -19.7472752,
+    "lon": -47.955393
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621769236,
+   "center": {
+    "lat": -19.7479703,
+    "lon": -47.9568774
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Absalinho"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621769238,
+   "center": {
+    "lat": -19.7467107,
+    "lon": -47.951887
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Dona Joana d'Arc"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621769254,
+   "center": {
+    "lat": -19.7506972,
+    "lon": -47.9562141
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Parque do Paço"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621769256,
+   "center": {
+    "lat": -19.7484678,
+    "lon": -47.9526956
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621776136,
+   "center": {
+    "lat": -19.7372757,
+    "lon": -47.9610699
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621776138,
+   "center": {
+    "lat": -19.7385345,
+    "lon": -47.96006
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 621776709,
+   "center": {
+    "lat": -19.7363852,
+    "lon": -47.9617578
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 672143249,
+   "center": {
+    "lat": -19.7437783,
+    "lon": -47.9156367
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Doutor Rodrigo Caetano"
+   }
+  },
+  {
+   "type": "way",
+   "id": 672143250,
+   "center": {
+    "lat": -19.7448244,
+    "lon": -47.9160581
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 672143251,
+   "center": {
+    "lat": -19.7453147,
+    "lon": -47.9163801
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 672143252,
+   "center": {
+    "lat": -19.7458367,
+    "lon": -47.9165742
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 681484948,
+   "center": {
+    "lat": -19.7530879,
+    "lon": -47.9184897
+   },
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:postcode": "38081-040",
+    "addr:street": "Alameda Orlando Bruno",
+    "addr:suburb": "Conjunto Frei Eugenio",
+    "leisure": "park",
+    "name": "Praça Cássio Rezende",
+    "opening_hours": "24/7"
+   }
+  },
+  {
+   "type": "way",
+   "id": 720032987,
+   "center": {
+    "lat": -19.7538812,
+    "lon": -47.9928389
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 722827188,
+   "center": {
+    "lat": -19.7737704,
+    "lon": -47.9412016
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 722827194,
+   "center": {
+    "lat": -19.7709522,
+    "lon": -47.933791
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 722827195,
+   "center": {
+    "lat": -19.7679383,
+    "lon": -47.9175918
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 722833129,
+   "center": {
+    "lat": -19.76572,
+    "lon": -47.8877498
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Antônio Barbosa"
+   }
+  },
+  {
+   "type": "way",
+   "id": 746275356,
+   "center": {
+    "lat": -19.7346462,
+    "lon": -47.9516865
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Fazenda Experimental Getúlio Vargas - EPAMIG"
+   }
+  },
+  {
+   "type": "way",
+   "id": 746275844,
+   "center": {
+    "lat": -19.7350699,
+    "lon": -47.9431795
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Parque do Jacarandá"
+   }
+  },
+  {
+   "type": "way",
+   "id": 746279482,
+   "center": {
+    "lat": -19.7479041,
+    "lon": -47.9478934
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Altamira"
+   }
+  },
+  {
+   "type": "way",
+   "id": 746279485,
+   "center": {
+    "lat": -19.7466311,
+    "lon": -47.9425269
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Paróquia da Adoração Perpétua",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 756768748,
+   "center": {
+    "lat": -19.7494319,
+    "lon": -47.9313894
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Santa Rita"
+   }
+  },
+  {
+   "type": "way",
+   "id": 758428798,
+   "center": {
+    "lat": -19.7661699,
+    "lon": -47.9514892
+   },
+   "tags": {
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "brand:wikipedia": "en:McDonald's",
+    "building": "yes",
+    "cuisine": "burger",
+    "name": "McDonald's",
+    "takeaway": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 758432636,
+   "center": {
+    "lat": -19.7529589,
+    "lon": -47.9479984
+   },
+   "tags": {
+    "addr:housenumber": "44",
+    "addr:street": "Avenida Pedro Salomão",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "brand:wikipedia": "en:McDonald's",
+    "building": "yes",
+    "check_date": "2026-07-16",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "McDonald's",
+    "takeaway": "yes",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 762106427,
+   "center": {
+    "lat": -19.7437676,
+    "lon": -47.8927433
+   },
+   "tags": {
+    "addr:city": "Uberaba mg",
+    "addr:street": "Rua José Carlos R Cunha Júnior",
+    "leisure": "park",
+    "name": "Praça Elza Amuí",
+    "opening_hours": "24/7",
+    "surface": "grass"
+   }
+  },
+  {
+   "type": "way",
+   "id": 803522773,
+   "center": {
+    "lat": -19.7654973,
+    "lon": -47.9310156
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça do Cruzeiro"
+   }
+  },
+  {
+   "type": "way",
+   "id": 803529756,
+   "center": {
+    "lat": -19.7673283,
+    "lon": -47.9328086
+   },
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:street": "Rua José Bonifácio",
+    "addr:suburb": "Leblon",
+    "amenity": "place_of_worship",
+    "denomination": "catholic",
+    "name": "Igreja de Santa Cruz",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 803529757,
+   "center": {
+    "lat": -19.7662615,
+    "lon": -47.9308968
+   },
+   "tags": {
+    "addr:housenumber": "66",
+    "addr:street": "Rua Estanho",
+    "amenity": "place_of_worship",
+    "denomination": "spiritist",
+    "name": "Centro Espírita Dr. Henrique Krügger",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 809410993,
+   "center": {
+    "lat": -19.7751977,
+    "lon": -47.9177722
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Parque Gameleiras",
+    "opening_hours:covid19": "restricted"
+   }
+  },
+  {
+   "type": "way",
+   "id": 815106521,
+   "center": {
+    "lat": -19.762149,
+    "lon": -47.935384
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Rotatória da Mata do Ipê",
+    "surface": "grass"
+   }
+  },
+  {
+   "type": "way",
+   "id": 815106522,
+   "center": {
+    "lat": -19.7621323,
+    "lon": -47.9352303
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 815106523,
+   "center": {
+    "lat": -19.7621086,
+    "lon": -47.9351297
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Rotatória da Mata do Ipê",
+    "surface": "grass"
+   }
+  },
+  {
+   "type": "way",
+   "id": 882138799,
+   "center": {
+    "lat": -19.7929891,
+    "lon": -47.933178
+   },
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "841",
+    "addr:postcode": "38040725",
+    "addr:street": "Avenida Geraldo Formiga do Nascimento",
+    "addr:suburb": "Recreio dos Bandeirantes",
+    "leisure": "park",
+    "name": "Campo de futebol infantil",
+    "opening_hours": "24/7"
+   }
+  },
+  {
+   "type": "way",
+   "id": 928752265,
+   "center": {
+    "lat": -19.7528914,
+    "lon": -47.9165844
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 928752266,
+   "center": {
+    "lat": -19.7529051,
+    "lon": -47.9164348
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça da Vila"
+   }
+  },
+  {
+   "type": "way",
+   "id": 933669150,
+   "center": {
+    "lat": -19.7084712,
+    "lon": -47.9686776
+   },
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "3480",
+    "addr:street": "Avenida Doutor Randolfo Borges Júnior",
+    "addr:suburb": "Univerdecidade",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 995617144,
+   "center": {
+    "lat": -19.7928699,
+    "lon": -47.9342334
+   },
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "841",
+    "addr:postcode": "38040-725",
+    "addr:street": "Avenida Geraldo Formiga do Nascimento",
+    "addr:suburb": "Recreio dos Bandeirantes",
+    "leisure": "park",
+    "name": "Rotatória Florida",
+    "opening_hours": "24/7"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1079382112,
+   "center": {
+    "lat": -19.7500215,
+    "lon": -47.9317111
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Manoel Terra"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1102158640,
+   "center": {
+    "lat": -19.7699373,
+    "lon": -47.9451052
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1106417804,
+   "center": {
+    "lat": -19.7332904,
+    "lon": -47.9326859
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça São Judas Tadeu"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1116697316,
+   "center": {
+    "lat": -19.6880287,
+    "lon": -47.8665567
+   },
+   "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Restaurante Rota 190"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1126101281,
+   "center": {
+    "lat": -19.9615296,
+    "lon": -47.8924916
+   },
+   "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Restaurante do Tchê"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1149006468,
+   "center": {
+    "lat": -19.7493521,
+    "lon": -47.9537496
+   },
+   "tags": {
+    "place": "square"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1177427753,
+   "center": {
+    "lat": -19.7319445,
+    "lon": -47.9357121
+   },
+   "tags": {
+    "garden:type": "botanical",
+    "leisure": "garden",
+    "name": "Nosso Jardim - Cactos e Suculentas"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1177427767,
+   "center": {
+    "lat": -19.7361242,
+    "lon": -47.9378845
+   },
+   "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "japanese",
+    "name": "Kamikaze Express"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1177427774,
+   "center": {
+    "lat": -19.7327056,
+    "lon": -47.9355302
+   },
+   "tags": {
+    "amenity": "pub",
+    "building": "yes",
+    "name": "Bar do Tubarão"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1188104916,
+   "center": {
+    "lat": -19.7739333,
+    "lon": -47.9160652
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1212058176,
+   "center": {
+    "lat": -19.7551814,
+    "lon": -47.9529613
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1212058222,
+   "center": {
+    "lat": -19.7562695,
+    "lon": -47.9613591
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1212058226,
+   "center": {
+    "lat": -19.7495245,
+    "lon": -47.9507318
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1212059553,
+   "center": {
+    "lat": -19.7525241,
+    "lon": -47.9638214
+   },
+   "tags": {
+    "addr:housenumber": "1103",
+    "addr:postcode": "38055500",
+    "addr:street": "Avenida Nenê Sabino",
+    "amenity": "cafe",
+    "building": "yes",
+    "name": "Pastelaria Universitária"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1212059556,
+   "center": {
+    "lat": -19.7523948,
+    "lon": -47.9645106
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1305231190,
+   "center": {
+    "lat": -19.7219766,
+    "lon": -47.9579151
+   },
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:street": "Avenida Doutor Randolfo Borges Júnior",
+    "leisure": "park",
+    "name": "Parque Linear João Gilberto Ripposati",
+    "opening_hours": "24/7"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1308612840,
+   "center": {
+    "lat": -19.7323731,
+    "lon": -47.9355671
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1308613300,
+   "center": {
+    "lat": -19.7277102,
+    "lon": -47.9358783
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1308613302,
+   "center": {
+    "lat": -19.7273429,
+    "lon": -47.9357856
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1313103990,
+   "center": {
+    "lat": -19.7576731,
+    "lon": -47.9090228
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Imperatiz Teresa Cristina"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1313103991,
+   "center": {
+    "lat": -19.7575441,
+    "lon": -47.9099901
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Dom Pedro II"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1314414618,
+   "center": {
+    "lat": -19.7573076,
+    "lon": -47.9109335
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça da Igreja Santa Clara"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1314417640,
+   "center": {
+    "lat": -19.7489589,
+    "lon": -47.9321035
+   },
+   "tags": {
+    "addr:housenumber": "272",
+    "addr:street": "Rua Lauro Borges",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "roman_catholic",
+    "name": "Igreja São Domingos",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1374197392,
+   "center": {
+    "lat": -19.7575881,
+    "lon": -47.897711
+   },
+   "tags": {
+    "addr:city": "Uberaba",
+    "addr:housenumber": "84",
+    "addr:street": "Rua Egídio Fantato",
+    "addr:suburb": "Manoel Mendes",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "catholic",
+    "name": "Paróquia de Santo Expedito",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1375571515,
+   "center": {
+    "lat": -19.7606792,
+    "lon": -47.907114
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1416246895,
+   "center": {
+    "lat": -19.7634084,
+    "lon": -47.8805026
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1533527899,
+   "center": {
+    "lat": -19.7279098,
+    "lon": -47.9399643
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Vila Velha"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1533959602,
+   "center": {
+    "lat": -19.7348622,
+    "lon": -47.9313456
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Doutor João de Vito"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1534018773,
+   "center": {
+    "lat": -19.7437034,
+    "lon": -47.9306153
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Concha Acustica"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1534018776,
+   "center": {
+    "lat": -19.7413318,
+    "lon": -47.9136061
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1534266596,
+   "center": {
+    "lat": -19.7510036,
+    "lon": -47.9740771
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1534702640,
+   "center": {
+    "lat": -19.7355243,
+    "lon": -47.9158884
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Alvorada"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1534919919,
+   "center": {
+    "lat": -19.7390118,
+    "lon": -47.8942064
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1534919920,
+   "center": {
+    "lat": -19.7391365,
+    "lon": -47.8928715
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1534970816,
+   "center": {
+    "lat": -19.763697,
+    "lon": -47.8893139
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1535018044,
+   "center": {
+    "lat": -19.7345489,
+    "lon": -47.8983486
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1535018047,
+   "center": {
+    "lat": -19.7410918,
+    "lon": -47.9020989
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1535018051,
+   "center": {
+    "lat": -19.7503768,
+    "lon": -47.9033948
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1535829524,
+   "center": {
+    "lat": -19.7395392,
+    "lon": -47.8906257
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536188477,
+   "center": {
+    "lat": -19.7432645,
+    "lon": -47.9997162
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536188483,
+   "center": {
+    "lat": -19.7359586,
+    "lon": -47.9850141
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536188490,
+   "center": {
+    "lat": -19.734191,
+    "lon": -47.9859015
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536188491,
+   "center": {
+    "lat": -19.7340523,
+    "lon": -47.9848492
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536188499,
+   "center": {
+    "lat": -19.7314783,
+    "lon": -47.9856769
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Severino Manfrini"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536188501,
+   "center": {
+    "lat": -19.7345379,
+    "lon": -47.9880782
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536188503,
+   "center": {
+    "lat": -19.7374741,
+    "lon": -47.9888468
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536199012,
+   "center": {
+    "lat": -19.7326821,
+    "lon": -47.9878255
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536222537,
+   "center": {
+    "lat": -19.7480941,
+    "lon": -47.9445477
+   },
+   "tags": {
+    "access": "private",
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536222542,
+   "center": {
+    "lat": -19.7523796,
+    "lon": -47.9503097
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536519354,
+   "center": {
+    "lat": -19.7883859,
+    "lon": -47.9778064
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536856715,
+   "center": {
+    "lat": -19.772825,
+    "lon": -47.9597374
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536856725,
+   "center": {
+    "lat": -19.7704201,
+    "lon": -47.9528007
+   },
+   "tags": {
+    "place": "square"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536856726,
+   "center": {
+    "lat": -19.7738202,
+    "lon": -47.9482831
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1536856749,
+   "center": {
+    "lat": -19.7774026,
+    "lon": -47.9404535
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1539087628,
+   "center": {
+    "lat": -19.7572105,
+    "lon": -47.9234092
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1540053934,
+   "center": {
+    "lat": -19.7376368,
+    "lon": -47.9167998
+   },
+   "tags": {
+    "building": "yes",
+    "name": "Museu de Arte Decorativa",
+    "short_name": "MADA",
+    "tourism": "museum"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1540057823,
+   "center": {
+    "lat": -19.7408169,
+    "lon": -47.9401261
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1540057824,
+   "center": {
+    "lat": -19.7412776,
+    "lon": -47.9408503
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1541021180,
+   "center": {
+    "lat": -19.7528348,
+    "lon": -47.9308684
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "roman_catholic",
+    "name": "Igreja Nossa Senhora das Dores",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1541267804,
+   "center": {
+    "lat": -19.7424636,
+    "lon": -47.9346281
+   },
+   "tags": {
+    "addr:housenumber": "103",
+    "addr:street": "Rua Tiradentes",
+    "amenity": "bar",
+    "building": "yes",
+    "name": "Choperia Archimedes",
+    "outdoor_seating": "yes"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1541267808,
+   "center": {
+    "lat": -19.7324231,
+    "lon": -47.9271584
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1541343173,
+   "center": {
+    "lat": -19.7473117,
+    "lon": -47.9238447
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "roman_catholic",
+    "name": "Paróquia de Nossa Senhora de Fátima",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1543220484,
+   "center": {
+    "lat": -19.7545939,
+    "lon": -47.942783
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1545100771,
+   "center": {
+    "lat": -19.7338137,
+    "lon": -47.9655859
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Cícero Ricardo"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1545100772,
+   "center": {
+    "lat": -19.7340024,
+    "lon": -47.9676585
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Praça Luiz Magno Locomb"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1545392726,
+   "center": {
+    "lat": -19.7919366,
+    "lon": -47.9275442
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1545392729,
+   "center": {
+    "lat": -19.8068317,
+    "lon": -47.9240906
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1546961044,
+   "center": {
+    "lat": -19.7683177,
+    "lon": -47.9983491
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Igreja do Evangelho Quadrangular",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1547218792,
+   "center": {
+    "lat": -19.7637998,
+    "lon": -47.9864604
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1547218794,
+   "center": {
+    "lat": -19.7658921,
+    "lon": -47.9820424
+   },
+   "tags": {
+    "place": "square"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1547464759,
+   "center": {
+    "lat": -19.7530371,
+    "lon": -47.9972965
+   },
+   "tags": {
+    "leisure": "park"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1582697100,
+   "center": {
+    "lat": -19.7592364,
+    "lon": -47.9279938
+   },
+   "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "roman_catholic",
+    "name": "Basílica Nossa Senhora da Abadia",
+    "religion": "christian"
+   }
+  },
+  {
+   "type": "node",
+   "id": 13096557701,
+   "lat": -19.7512691,
+   "lon": -47.9637376,
+   "tags": {
+    "addr:housenumber": "981",
+    "addr:postcode": "38055540",
+    "addr:street": "Avenida Nenê Sabino",
+    "amenity": "nightclub",
+    "name": "PUB MUSIC"
+   }
+  }
+ ]
+}

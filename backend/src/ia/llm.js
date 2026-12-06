@@ -52,7 +52,9 @@ const INSTRUCOES = `Você converte pedidos de usuários de um aplicativo de desc
 Regras:
 - Preencha apenas o que o pedido realmente diz ou implica com clareza. Na dúvida, use null.
 - Nunca invente lugares, nomes ou endereços. Você só devolve filtros; quem busca os lugares é o banco de dados.
+- Só preencha aberto_em ou aberto_hoje se o pedido falar de horário ou de estar aberto ("aberto", "funcionando", "agora", "hoje", "à noite", um dia ou hora). Um pedido só com o tipo de lugar (ex.: "balada", "pizza") NÃO tem horário.
 - "aberto", "funcionando", "agora" indicam aberto_em = "agora".
+- Balada, boate, casa noturna, danceteria e festa noturna são da categoria Balada (se existir), não Bar.
 - Datas relativas ("hoje à noite", "amanhã de manhã", "sábado") devem ser convertidas usando a data e hora atuais informadas. "À noite" = 20:00, "de manhã" = 09:00, "à tarde" = 15:00.
 - O que o lugar deve servir ou oferecer (bebidas, pratos, música, jogos, ambiente) vai em termos, com palavras curtas.
 - "Hoje"/"abertos hoje" sem hora exata = aberto_hoje true; com hora exata, use aberto_em.

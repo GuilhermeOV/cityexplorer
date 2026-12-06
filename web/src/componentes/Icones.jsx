@@ -2,7 +2,7 @@
 // Desenhados aqui para não depender de biblioteca externa.
 export const COR_CATEGORIA = {
   Bar: '#e0661b', Cafeteria: '#7a5230', Restaurante: '#0f7c8c',
-  Pizzaria: '#c0322b', Sorveteria: '#c0368f', Lanchonete: '#b88207',
+  Pizzaria: '#c0322b', Sorveteria: '#c0368f', Lanchonete: '#b88207', Balada: '#6b3fd0',
 };
 export const corDe = (cat) => COR_CATEGORIA[cat] ?? '#4b5d61';
 
@@ -13,6 +13,7 @@ const P = {
   Pizzaria: 'M12 3 3 19c5.5 2.7 12.5 2.7 18 0L12 3Zm0 0M8.5 13h.01M13 15h.01M11.5 10h.01M5.5 16c4 1.8 9 1.8 13 0',
   Sorveteria: 'M8 11a4 4 0 1 1 8 0H8Zm0 0 4 10 4-10M9 7.5A3 3 0 0 1 12 5a3 3 0 0 1 3 2.5',
   Lanchonete: 'M4 11a8 6 0 0 1 16 0H4Zm-1 3h18M4 17h16a1 1 0 0 1-1 2H5a1 1 0 0 1-1-2ZM9 8h.01M13 7h.01',
+  Balada: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 9l11-2',
   lupa: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 3-4.5-4.5',
   local: 'M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   web: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3.6 9h16.8M3.6 15h16.8M12 3c2.3 2.5 3.5 5.5 3.5 9s-1.2 6.5-3.5 9c-2.3-2.5-3.5-5.5-3.5-9S9.7 5.5 12 3Z',

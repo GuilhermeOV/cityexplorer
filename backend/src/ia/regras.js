@@ -12,6 +12,7 @@ export const normalizar = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-�
 
 // Palavra (ou começo de palavra) -> categoria. A ordem importa: a primeira que casar vence.
 const CATEGORIAS = [
+  [/\b(balada|baladas|boate|boates|casa noturna|danceteria|night|festa)/, 'Balada'],
   [/\b(pizza|pizzaria)/, 'Pizzaria'],
   [/\b(sorvete|sorveteria|gelato|acai)/, 'Sorveteria'],
   [/\b(lanche|lanchonete|hamburguer|burger|sanduiche|pastel)/, 'Lanchonete'],

@@ -28,7 +28,7 @@ const CENTRO = { lat: -19.748, lon: -47.932 };
 const EXEMPLOS = ['barzinho aberto hoje com chopp', 'café com pão de queijo aberto hoje', 'música ao vivo perto de mim', 'açaí com área externa'];
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const C = { tinta: '#0f2d33', tinta2: '#1d4a52', ipe: '#f5b800', ipeClaro: '#fff4cc', fundo: '#f3f5f2', suave: '#5b6c70', linha: '#e2e8e5', verde: '#1f8a5b', erro: '#b3412f', web: '#2563c9' };
-const COR = { Bar: '#e0661b', Cafeteria: '#7a5230', Restaurante: '#0f7c8c', Pizzaria: '#c0322b', Sorveteria: '#c0368f', Lanchonete: '#b88207' };
+const COR = { Bar: '#e0661b', Cafeteria: '#7a5230', Restaurante: '#0f7c8c', Pizzaria: '#c0322b', Sorveteria: '#c0368f', Lanchonete: '#b88207', Balada: '#6b3fd0' };
 const corDe = (cat) => COR[cat] ?? '#4b5d61';
 
 async function pedir(caminho, opcoes) {

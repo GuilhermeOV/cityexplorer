@@ -68,3 +68,23 @@ test('32. aprendizado: o que a pessoa pesquisa entra no perfil e muda o motivo',
   assert.match(boteco.motivo, /chopp de vinho, que você andou procurando/);
   assert.equal(depois.corpo.resultados[0].categoria, 'Bar');      // o perfil agora puxa bares para o topo
 });
+
+test('33. balada: regras reconhecem e, sem horário informado, a busca mostra quem combina com aviso', async () => {
+  assert.deepEqual(interpretarPorRegras('balada', ['Bar', 'Balada', 'Restaurante']), { categoria: 'Balada' });
+  const { rows: [cat] } = await query("SELECT id FROM categorias WHERE nome = 'Balada' AND tipo = 'estabelecimento'");
+  const { rows: [lugar] } = await query(
+    `INSERT INTO estabelecimentos (nome, categoria_id, localizacao, tags, fonte)
+     VALUES ('Balada de Teste', $1, ST_SetSRID(ST_MakePoint(-47.9321, -19.7481), 4326)::geography, ARRAY['musica eletronica'], 'web')
+     RETURNING id::int`, [cat.id]);
+  try {
+    const r = await fetch(`${base}/busca-natural`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texto: 'uma balada aberta hoje', lat: -19.748, lon: -47.932, raio: 2000 }) });
+    const corpo = await r.json();
+    assert.equal(corpo.interpretacao.filtros.aberto_hoje, true);
+    assert.equal(corpo.relaxado, 'horario');                          // tirou o horário por falta de dados
+    assert.deepEqual(corpo.resultados.map((x) => x.nome), ['Balada de Teste']);
+    assert.match(corpo.resposta, /não informa o horário/);
+  } finally {
+    await query('DELETE FROM estabelecimentos WHERE id = $1', [lugar.id]);
+  }
+});

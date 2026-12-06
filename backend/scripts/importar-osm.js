@@ -22,7 +22,7 @@ import { pool, query } from '../src/db.js';
 const PASTA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'database', 'dados');
 const CONSULTA = `[out:json][timeout:90];
 area["name"="Uberaba"]["boundary"="administrative"]["admin_level"="8"]->.a;
-(nwr["amenity"~"^(bar|pub|restaurant|cafe|fast_food|ice_cream|biergarten)$"](area.a);
+(nwr["amenity"~"^(bar|pub|restaurant|cafe|fast_food|ice_cream|biergarten|nightclub)$"](area.a);
  nwr["leisure"="park"](area.a); nwr["place"="square"](area.a); nwr["leisure"="garden"]["name"](area.a);
  nwr["tourism"~"^(museum|attraction|artwork)$"](area.a); nwr["amenity"="place_of_worship"]["name"](area.a););
 out center tags;`;
@@ -48,6 +48,7 @@ async function carregar() {
 const tem = (t, ...palavras) => palavras.some((p) => (t.cuisine ?? '').toLowerCase().includes(p));
 function categoriaDe(t) {
   switch (t.amenity) {
+    case 'nightclub': return 'Balada';
     case 'bar': case 'pub': case 'biergarten': return 'Bar';
     case 'cafe': return tem(t, 'ice_cream', 'açaí', 'acai') ? 'Sorveteria' : 'Cafeteria';
     case 'ice_cream': return 'Sorveteria';
@@ -117,18 +118,29 @@ try {
         `INSERT INTO estabelecimentos (nome, descricao, categoria_id, endereco, telefone, localizacao,
                                        pet_friendly, area_externa, wifi, acessivel, fonte, osm_id)
          VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($6, $7), 4326)::geography, $8, $9, $10, $11, 'openstreetmap', $12)
-         ON CONFLICT (osm_id) DO UPDATE SET nome = EXCLUDED.nome, descricao = EXCLUDED.descricao, categoria_id = EXCLUDED.categoria_id,
-           endereco = EXCLUDED.endereco, telefone = EXCLUDED.telefone, localizacao = EXCLUDED.localizacao,
-           pet_friendly = EXCLUDED.pet_friendly, area_externa = EXCLUDED.area_externa, wifi = EXCLUDED.wifi,
-           acessivel = EXCLUDED.acessivel, atualizado_em = now()
-         RETURNING id`,
+         -- Reimportar não desfaz o enriquecimento pela web: atributos só viram "sim",
+         -- telefone e endereço só são preenchidos se estiverem vazios.
+         ON CONFLICT (osm_id) DO UPDATE SET nome = EXCLUDED.nome, categoria_id = EXCLUDED.categoria_id,
+           descricao = CASE WHEN estabelecimentos.enriquecido_em IS NULL THEN EXCLUDED.descricao ELSE estabelecimentos.descricao END,
+           endereco = COALESCE(estabelecimentos.endereco, EXCLUDED.endereco),
+           telefone = COALESCE(estabelecimentos.telefone, EXCLUDED.telefone), localizacao = EXCLUDED.localizacao,
+           pet_friendly = estabelecimentos.pet_friendly OR EXCLUDED.pet_friendly,
+           area_externa = estabelecimentos.area_externa OR EXCLUDED.area_externa,
+           wifi = estabelecimentos.wifi OR EXCLUDED.wifi, acessivel = estabelecimentos.acessivel OR EXCLUDED.acessivel,
+           atualizado_em = now()
+         RETURNING id, origem_horario`,
         [t.name.trim(), descricao(t), cats[cat], endereco(t), t.phone ?? t['contact:phone'] ?? null, lon, lat,
          sim(t.dog), t.outdoor_seating === 'yes', sim(t.internet_access), t.wheelchair === 'yes', osmId]);
       const id = rows[0].id;
-      await cx.query('DELETE FROM horarios_funcionamento WHERE estabelecimento_id = $1', [id]);
-      for (const h of horarios(t.opening_hours)) {
-        await cx.query('INSERT INTO horarios_funcionamento (estabelecimento_id, dia_semana, abre, fecha) VALUES ($1, $2, $3, $4)', [id, h.dia, h.abre, h.fecha]);
-        nHor++;
+      // horário da web ou do painel tem prioridade: só substitui o que veio do próprio OpenStreetMap
+      const hs = horarios(t.opening_hours);
+      if (hs.length && [null, 'openstreetmap'].includes(rows[0].origem_horario)) {
+        await cx.query('DELETE FROM horarios_funcionamento WHERE estabelecimento_id = $1', [id]);
+        for (const h of hs) {
+          await cx.query('INSERT INTO horarios_funcionamento (estabelecimento_id, dia_semana, abre, fecha) VALUES ($1, $2, $3, $4)', [id, h.dia, h.abre, h.fecha]);
+          nHor++;
+        }
+        await cx.query("UPDATE estabelecimentos SET origem_horario = 'openstreetmap' WHERE id = $1", [id]);
       }
       nEst++;
     } else {

@@ -94,7 +94,7 @@ const { rows: lugares } = await query(
   `SELECT e.id::int, e.nome, c.nome AS categoria, e.endereco,
           ST_Y(e.localizacao::geometry) AS lat, ST_X(e.localizacao::geometry) AS lon
    FROM estabelecimentos e JOIN categorias c ON c.id = e.categoria_id
-   WHERE e.fonte = 'openstreetmap' AND e.ativo
+   WHERE e.fonte IN ('openstreetmap', 'web') AND e.ativo
      AND ($1::bigint IS NULL OR e.id = $1) AND ($2 OR e.enriquecido_em IS NULL)
    ORDER BY e.id LIMIT $3`, [SO_ID, REFAZER, LIMITE]);
 console.log(`${lugares.length} lugar(es) para pesquisar; orçamento US$ ${ORCAMENTO.toFixed(2)}\n`);
