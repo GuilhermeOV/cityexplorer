@@ -25,11 +25,11 @@
   <text class="rot" x="40" y="50">1. Clientes</text>
   <rect class="dest" x="140" y="65" width="470" height="90" rx="10"/>
   <text class="t" x="160" y="93">Versão web — React.js + Leaflet/OpenStreetMap</text>
-  <text class="d" x="160" y="118">Busca (frase + texto livre), Para você, Roteiro,</text>
-  <text class="d" x="160" y="138">Painel administrativo, login e cadastro</text>
+  <text class="d" x="160" y="118">Busca ampla + "Procurar na web", Para você (aprende</text>
+  <text class="d" x="160" y="138">com as buscas), Roteiro, Painel, login e cadastro</text>
   <rect class="dest" x="790" y="65" width="470" height="90" rx="10"/>
   <text class="t" x="810" y="93">App mobile — React Native (Expo)</text>
-  <text class="d" x="810" y="118">Busca em linguagem natural, lista e detalhes</text>
+  <text class="d" x="810" y="118">Busca ampla, lista com especialidades e detalhes</text>
   <text class="d" x="810" y="138">(Android e iOS pelo Expo Go)</text>
 
   <!-- setas cliente -> API -->
@@ -47,14 +47,14 @@
   <text class="d" x="80" y="368">usuário, responsável, admin</text>
   <rect class="cx" x="390" y="275" width="300" height="110" rx="10"/>
   <text class="t" x="410" y="303">Validação (lista fechada)</text>
-  <text class="d" x="410" y="328">cada filtro com tipo e limite;</text>
+  <text class="d" x="410" y="328">filtros e termos livres com limite;</text>
   <text class="d" x="410" y="348">serve à tela E à IA; consulta</text>
   <text class="d" x="410" y="368">parametrizada (sem SQL injection)</text>
   <rect class="cx" x="720" y="275" width="300" height="110" rx="10"/>
-  <text class="t" x="740" y="303">Recomendação híbrida</text>
+  <text class="t" x="740" y="303">Recomendação que aprende</text>
   <text class="d" x="740" y="328">conteúdo + colaborativa +</text>
-  <text class="d" x="740" y="348">qualidade + contexto, pesos</text>
-  <text class="d" x="740" y="368">que mudam com o histórico</text>
+  <text class="d" x="740" y="348">qualidade + contexto; perfil</text>
+  <text class="d" x="740" y="368">com buscas recentes (decai 30 d)</text>
   <rect class="cx" x="1050" y="275" width="300" height="110" rx="10"/>
   <text class="t" x="1070" y="303">Gerador de roteiros</text>
   <text class="d" x="1070" y="328">heurística gulosa (problema</text>
@@ -62,14 +62,14 @@
   <text class="d" x="1070" y="368">distâncias conferidos no banco</text>
   <rect class="cx" x="60" y="410" width="630" height="120" rx="10"/>
   <text class="t" x="80" y="438">Rotas</text>
-  <text class="d" x="80" y="463">/estabelecimentos/busca · /busca-natural · /recomendacoes · /interacoes</text>
-  <text class="d" x="80" y="485">/roteiros · /auth (cadastro, login) · /eventos · /estabelecimentos/meus</text>
+  <text class="d" x="80" y="463">/estabelecimentos/busca · /busca-natural · /busca-web · /recomendacoes</text>
+  <text class="d" x="80" y="485">/interacoes · /roteiros · /auth · /eventos · /estabelecimentos/meus</text>
   <text class="d" x="80" y="507">/categorias · /pontos-interesse · /saude</text>
   <rect class="ia" x="720" y="410" width="630" height="120" rx="10"/>
-  <text class="t" x="740" y="438">Interpretador do pedido / redator do roteiro</text>
-  <text class="d" x="740" y="463">monta o pedido ao modelo com os dados do banco (RAG),</text>
-  <text class="d" x="740" y="485">confere a resposta (esquema fixo, mesmas paradas) e,</text>
-  <text class="d" x="740" y="507">se falhar ou sem chave, usa regras/texto automático</text>
+  <text class="t" x="740" y="438">IA: interpretar, pesquisar na web, redigir</text>
+  <text class="d" x="740" y="463">pedido → filtros; web → lugares e dados com fonte (RAG);</text>
+  <text class="d" x="740" y="485">confere respostas; cache 7 dias e limite diário; novos</text>
+  <text class="d" x="740" y="507">lugares geocodificados (Nominatim); falha → regras</text>
 
   <!-- setas API -> banco e IA -->
   <path class="seta" d="M375 545 L375 622"/>
@@ -81,10 +81,10 @@
   <rect class="cam" x="20" y="625" width="660" height="215" rx="14"/>
   <text class="rot" x="40" y="655">3. Dados — PostgreSQL 18 + PostGIS 3.6</text>
   <rect class="cx" x="60" y="675" width="580" height="145" rx="10"/>
-  <text class="d" x="80" y="703">9 tabelas: usuários, categorias, preferências, estabelecimentos,</text>
-  <text class="d" x="80" y="725">horários, pontos de interesse, eventos, interações, avaliações</text>
-  <text class="d" x="80" y="755">GEOGRAPHY(Point, 4326) + índices GiST</text>
-  <text class="d" x="80" y="777">funções esta_aberto() e buscar_estabelecimentos()</text>
+  <text class="d" x="80" y="703">11 tabelas: usuários, categorias, preferências, estabelecimentos,</text>
+  <text class="d" x="80" y="725">horários, pontos, eventos, interações, avaliações, buscas, buscas_web</text>
+  <text class="d" x="80" y="755">GEOGRAPHY + GiST; tags, fontes e data de cada informação</text>
+  <text class="d" x="80" y="777">esta_aberto(), abre_hoje(), termos_atendidos(), buscar_...()</text>
   <text class="d" x="80" y="799">fonte única dos lugares mostrados ao usuário</text>
 
   <!-- Camada 4: IA -->
@@ -92,9 +92,9 @@
   <text class="rot" x="740" y="655">4. Serviço de IA — modelo de linguagem</text>
   <rect class="ia" x="760" y="675" width="580" height="145" rx="10"/>
   <text class="d" x="780" y="703">Claude Haiku 5.5 (API da Anthropic)</text>
-  <text class="d" x="780" y="733">busca: texto → filtros num esquema fixo (saída estruturada)</text>
-  <text class="d" x="780" y="755">roteiro: escreve o texto só com as paradas recebidas</text>
-  <text class="d" x="780" y="785">nunca acessa o banco, nunca escreve SQL,</text>
-  <text class="d" x="780" y="807">nunca escolhe lugares</text>
+  <text class="d" x="780" y="733">busca: texto → filtros e termos (saída estruturada)</text>
+  <text class="d" x="780" y="755">web_search: enriquecimento e "Procurar na web"; roteiro</text>
+  <text class="d" x="780" y="785">nunca acessa o banco nem escreve SQL; tudo da</text>
+  <text class="d" x="780" y="807">web é gravado só com fonte e data</text>
 </svg>
 </body></html>

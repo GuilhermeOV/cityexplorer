@@ -43,7 +43,7 @@ function vetorDoItem(e) {
 }
 
 const semAcento = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-const MEIA_VIDA_DIAS = 30;        // uma busca de 30 dias atrás pesa ~37% de uma de hoje
+const DECAIMENTO_DIAS = 30;       // peso = exp(-dias/30): 30 dias atrás pesa ~37%; metade em ~21 dias
 
 // Aprendizado pelas buscas: o que o usuário pesquisou nos últimos 90 dias
 // vira interesse no perfil (categoria, termos e atributos), com peso que
@@ -56,7 +56,7 @@ async function interessesPelasBuscas(usuarioId) {
   const v = {};
   const soma = (k, x) => { v[k] = (v[k] ?? 0) + x; };
   for (const b of rows) {
-    const peso = Math.exp(-b.dias / MEIA_VIDA_DIAS);
+    const peso = Math.exp(-b.dias / DECAIMENTO_DIAS);
     if (b.categoria_id) soma(`cat:${b.categoria_id}`, 1.5 * peso);
     for (const t of b.filtros.termos ?? []) soma(`tag:${semAcento(t)}`, 1.5 * peso);
     if (b.filtros.pet_friendly) soma('pet', peso);

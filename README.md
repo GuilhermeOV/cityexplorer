@@ -38,6 +38,8 @@ psql -d cityexplorer -f database/03_seed.sql
 psql -d cityexplorer -f database/04_consultas_teste.sql
 psql -d cityexplorer -f database/05_autenticacao.sql   # senhas de teste (Etapa 7)
 psql -d cityexplorer -f database/06_dados_reais.sql    # coluna "fonte" (real x fictício)
+psql -d cityexplorer -f database/07_busca_ampla.sql     # tags, especialidades e fontes
+psql -d cityexplorer -f database/08_web_e_aprendizado.sql  # tabelas buscas e buscas_web
 cd backend && npm run importar:osm                     # lugares reais de Uberaba (OpenStreetMap)
 npm run banco:teste                                    # banco separado dos testes automáticos
 ```
@@ -61,8 +63,8 @@ psql -d cityexplorer -f database/02_funcoes.sql
 cd backend
 cp .env.example .env        # edite e coloque a senha do postgres
 npm install
-npm test                    # 28 testes automáticos (sem gastar créditos de IA)
-npm run avaliar             # avalia a busca em linguagem natural (20 pedidos)
+npm test                    # 32 testes automáticos (sem gastar créditos de IA)
+npm run avaliar             # avalia a busca em linguagem natural (20 pedidos; -- --todos: 30)
 npm start                   # http://localhost:3000/api/saude
 
 # Tela web (terminal 2)
@@ -137,7 +139,7 @@ Em `entregas/`: artigo científico final, documentação técnica com manual do 
 - **Termos livres e "aberto hoje":** "barzinho aberto hoje com chopp de vinho" vira categoria Bar + aberto hoje + termo "chopp de vinho", procurado nas especialidades (tags), no nome e na descrição (`07_busca_ampla.sql`).
 - **Enriquecimento pela web:** `node scripts/enriquecer.js --orcamento 1.3` pesquisa cada lugar real (ferramenta web_search da API da Anthropic, 1 pesquisa por lugar) e grava horários, especialidades, atributos, Instagram e as **fontes** com a data. Resultado em 06/12/2026: 64 de 88 lugares completados; lugares reais com horário passaram de 3 para 43; custo US$ 1,14.
 - **Procurar na web:** `POST /api/busca-web` (com login) encontra lugares reais de Uberaba para o pedido, com fonte; os novos são localizados pelo Nominatim e gravados com fonte `web`. Cache de 7 dias e limite diário (`WEB_BUSCAS_POR_DIA`, padrão 15) (`08_web_e_aprendizado.sql`).
-- **Aprendizado:** as buscas do usuário logado entram no perfil de interesses (categorias, termos e atributos, com meia-vida de 30 dias) usado pela recomendação; a aba Para você mostra "O que eu aprendi sobre você".
+- **Aprendizado:** as buscas do usuário logado entram no perfil de interesses (categorias, termos e atributos, com peso que cai com o tempo, exp(−dias/30)) usado pela recomendação; a aba Para você mostra "O que eu aprendi sobre você".
 - **Avaliação:** `npm run avaliar -- --todos` (30 pedidos, sendo 10 amplos): LLM 29/30 (97%), regras 25/30 (83%) — ver `docs/resultado_avaliacao_busca_v2.txt`.
 
 Para atualizar um banco existente: `node scripts/migrar.js 07_busca_ampla.sql 08_web_e_aprendizado.sql 02_funcoes.sql` e `npm run banco:teste`.

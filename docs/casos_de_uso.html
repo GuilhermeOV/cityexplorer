@@ -3,7 +3,7 @@
 <style>body{margin:0;background:#fff;font-family:Arial,Helvetica,sans-serif}</style></head>
 <body>
 <!-- Figura: diagrama de casos de uso do CityExplorer (renderizada para docs/casos_de_uso.png) -->
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" font-family="Arial, Helvetica, sans-serif">
   <defs>
     <marker id="g" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="16" markerHeight="16" orient="auto"><path d="M0,0 L20,10 L0,20 z" fill="#fff" stroke="#13343b" stroke-width="2"/></marker>
     <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13343b"/></marker>
@@ -25,7 +25,7 @@
   </style>
 
   <!-- fronteira do sistema -->
-  <rect class="sis" x="300" y="30" width="780" height="800" rx="16"/>
+  <rect class="sis" x="300" y="30" width="780" height="880" rx="16"/>
   <text class="tit" x="320" y="62">Sistema CityExplorer (web e app mobile)</text>
 
   <!-- atores -->
@@ -88,6 +88,8 @@
   <line class="a" x1="175" y1="628" x2="360" y2="620"/>
   <line class="a" x1="175" y1="632" x2="360" y2="690"/>
   <line class="a" x1="175" y1="636" x2="360" y2="760"/>
+  <ellipse class="uci" cx="520" cy="840" rx="160" ry="30"/><text class="t" x="520" y="846">Procurar na web</text>
+  <line class="a" x1="175" y1="640" x2="360" y2="840"/>
 
   <!-- casos do responsável (painel) -->
   <text class="grp" x="720" y="100">Painel administrativo</text>
@@ -103,9 +105,11 @@
   <!-- uso da IA -->
   <line class="ia" x1="680" y1="425" x2="1148" y2="700"/>
   <line class="ia" x1="680" y1="758" x2="1148" y2="735"/>
+  <line class="ia" x1="680" y1="840" x2="1148" y2="755"/>
   <text class="nota" x="905" y="545" transform="rotate(30 905 545)">«usa» filtros (reserva: regras)</text>
   <text class="nota" x="905" y="738">«usa» redação do texto</text>
+  <text class="nota" x="905" y="822" transform="rotate(-10 905 822)">«usa» pesquisa na web</text>
 
-  <text class="nota" x="690" y="870">Responsável e administrador também são usuários logados e têm acesso a todas as funções de usuário.</text>
+  <text class="nota" x="690" y="950">Responsável e administrador também são usuários logados e têm acesso a todas as funções de usuário.</text>
 </svg>
 </body></html>
