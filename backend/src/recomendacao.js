@@ -37,7 +37,34 @@ function vetorDoItem(e) {
   if (e.wifi) v.wifi = 1;
   if (e.acessivel) v.acessivel = 1;
   if (e.faixa_preco) v[`preco:${e.faixa_preco}`] = 1;
+  // especialidades (ex.: "chopp", "musica ao vivo"): cada uma é uma dimensão
+  for (const t of (e.tags ?? []).slice(0, 12)) v[`tag:${t}`] = 1;
   return v;
+}
+
+const semAcento = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+const MEIA_VIDA_DIAS = 30;        // uma busca de 30 dias atrás pesa ~37% de uma de hoje
+
+// Aprendizado pelas buscas: o que o usuário pesquisou nos últimos 90 dias
+// vira interesse no perfil (categoria, termos e atributos), com peso que
+// cai com o tempo (decaimento exponencial).
+async function interessesPelasBuscas(usuarioId) {
+  const { rows } = await query(
+    `SELECT b.filtros, EXTRACT(EPOCH FROM (now() - b.criado_em)) / 86400 AS dias, c.id AS categoria_id
+     FROM buscas b LEFT JOIN categorias c ON c.tipo = 'estabelecimento' AND c.nome = b.filtros->>'categoria'
+     WHERE b.usuario_id = $1 AND b.criado_em > now() - interval '90 days'`, [usuarioId]);
+  const v = {};
+  const soma = (k, x) => { v[k] = (v[k] ?? 0) + x; };
+  for (const b of rows) {
+    const peso = Math.exp(-b.dias / MEIA_VIDA_DIAS);
+    if (b.categoria_id) soma(`cat:${b.categoria_id}`, 1.5 * peso);
+    for (const t of b.filtros.termos ?? []) soma(`tag:${semAcento(t)}`, 1.5 * peso);
+    if (b.filtros.pet_friendly) soma('pet', peso);
+    if (b.filtros.area_externa) soma('externa', peso);
+    if (b.filtros.wifi) soma('wifi', peso);
+    if (b.filtros.acessivel) soma('acessivel', peso);
+  }
+  return { vetor: v, nBuscas: rows.length };
 }
 
 export function cosseno(a, b) {
@@ -73,7 +100,7 @@ export async function recomendar({ usuarioId, lat, lon, raio = 5000, limite = 10
   const [cand, prefs, r] = await Promise.all([
     query(
       `SELECT e.id::int, e.nome, e.categoria_id, c.nome AS categoria, e.faixa_preco,
-              e.pet_friendly, e.area_externa, e.wifi, e.acessivel,
+              e.pet_friendly, e.area_externa, e.wifi, e.acessivel, e.tags,
               ST_Y(e.localizacao::geometry) AS lat, ST_X(e.localizacao::geometry) AS lon,
               ST_Distance(e.localizacao, o.g)::int AS distancia_m,
               esta_aberto(e.id) AS aberto_agora, e.fonte,
@@ -88,6 +115,7 @@ export async function recomendar({ usuarioId, lat, lon, raio = 5000, limite = 10
            JOIN categorias c ON c.id = p.categoria_id WHERE p.usuario_id = $1`, [usuarioId]),
     matrizDeSinais(),
   ]);
+  const buscas = await interessesPelasBuscas(usuarioId);
   const itens = cand.rows;
   const meus = r[usuarioId] ?? {};
   const nInteracoes = Object.keys(meus).length;
@@ -101,7 +129,7 @@ export async function recomendar({ usuarioId, lat, lon, raio = 5000, limite = 10
   const faltam = Object.keys(meus).map(Number).filter((id) => !porId[id]);
   if (faltam.length) {
     const { rows } = await query(
-      `SELECT id::int, categoria_id, faixa_preco, pet_friendly, area_externa, wifi, acessivel
+      `SELECT id::int, categoria_id, faixa_preco, pet_friendly, area_externa, wifi, acessivel, tags
        FROM estabelecimentos WHERE id = ANY($1)`, [faltam]);
     for (const e of rows) porId[e.id] = e;
   }
@@ -109,6 +137,10 @@ export async function recomendar({ usuarioId, lat, lon, raio = 5000, limite = 10
     const e = porId[id]; if (!e) continue;
     for (const [k, v] of Object.entries(vetorDoItem(e))) perfil[k] = (perfil[k] ?? 0) + sinal * v;
   }
+  // ... + o que ele pesquisou (aprendizado pelas buscas)
+  for (const [k, v] of Object.entries(buscas.vetor)) perfil[k] = (perfil[k] ?? 0) + v;
+  const termosBuscados = Object.entries(buscas.vetor).filter(([k]) => k.startsWith('tag:'))
+    .sort((a, b) => b[1] - a[1]).map(([k]) => k.slice(4));
 
   // ----- K: usuários parecidos (similaridade de cosseno entre os sinais) -----
   const vizinhos = Object.entries(r)
@@ -137,7 +169,7 @@ export async function recomendar({ usuarioId, lat, lon, raio = 5000, limite = 10
     return {
       ...e, pontuacao: Number(pontuacao.toFixed(3)), ja_conhece: jaConhece,
       componentes: { conteudo: +C.toFixed(2), colaborativo: +K.toFixed(2), qualidade: +Q.toFixed(2), contexto: +D.toFixed(2) },
-      motivo: motivo(e, parcelas, prefs.rows, jaConhece),
+      motivo: motivo(e, parcelas, prefs.rows, jaConhece, termosBuscados),
     };
   });
 
@@ -145,15 +177,21 @@ export async function recomendar({ usuarioId, lat, lon, raio = 5000, limite = 10
   return {
     pesos: Object.fromEntries(Object.entries(w).map(([k, v]) => [k, +v.toFixed(2)])),
     historico: nInteracoes,
+    buscas_consideradas: buscas.nBuscas,
+    // "o que o sistema aprendeu": os interesses mais fortes vindos das buscas
+    interesses: Object.entries(buscas.vetor).sort((a, b) => b[1] - a[1]).slice(0, 6)
+      .map(([k, v]) => ({ chave: k, peso: +v.toFixed(2) })),
     preferencias: prefs.rows.map((p) => p.nome),
     resultados: resultados.slice(0, limite),
   };
 }
 
 // Frase curta explicando a recomendação: a parcela que mais pesou.
-function motivo(e, parcelas, prefs, jaConhece) {
+function motivo(e, parcelas, prefs, jaConhece, termosBuscados = []) {
   const maior = Object.entries(parcelas).sort((a, b) => b[1] - a[1])[0][0];
   if (jaConhece) return 'Você já conhece este lugar';
+  const termo = termosBuscados.find((t) => (e.tags ?? []).some((g) => g.includes(t)));
+  if (termo) return `Tem ${termo}, que você andou procurando`;
   // Categoria marcada no cadastro é o motivo mais pessoal: aparece primeiro.
   if (prefs.some((p) => p.categoria_id === e.categoria_id)) return `Combina com seu gosto por ${e.categoria.toLowerCase()}`;
   if (maior === 'C') return 'Parecido com lugares que você curtiu';

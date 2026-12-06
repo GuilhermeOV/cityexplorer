@@ -7,6 +7,8 @@ import { Router } from 'express';
 import { validarBusca } from '../validacao.js';
 import { executarBusca, nomesDeCategorias } from '../busca.js';
 import { interpretar } from '../ia/interpretar.js';
+import { query } from '../db.js';
+import { autenticarOpcional } from '../auth.js';
 
 export const rotasBuscaNatural = Router();
 
@@ -20,6 +22,8 @@ function resumir(f, resultados) {
   if (f.perto_de) partes.push(`perto de ${f.perto_de === 'praca' ? 'praça' : f.perto_de}`);
   if (f.preco_max) partes.push('com preço em conta');
   if (f.aberto) partes.push('aberto no horário pedido');
+  if (f.aberto_hoje) partes.push('aberto hoje');
+  if (f.termos) partes.push(`com ${f.termos.join(' e ')}`);
   const oque = (f.categoria ? f.categoria.toLowerCase() : 'lugar') + (partes.length ? ` ${partes.join(', ')}` : '');
   const raio = f.raio >= 1000 ? `${f.raio / 1000} km` : `${f.raio} m`;
   if (!resultados.length) return `Não encontrei ${oque} a até ${raio}. Tente aumentar a distância ou tirar uma condição.`;
@@ -29,7 +33,7 @@ function resumir(f, resultados) {
          `A mais próxima é ${primeiro.nome}, a ${primeiro.distancia_m} m.`;
 }
 
-rotasBuscaNatural.post('/', async (req, res, next) => {
+rotasBuscaNatural.post('/', autenticarOpcional, async (req, res, next) => {
   try {
     const { texto, lat, lon, raio } = req.body ?? {};
     if (typeof texto !== 'string' || texto.trim().length < 2 || texto.length > 300) {
@@ -47,6 +51,11 @@ rotasBuscaNatural.post('/', async (req, res, next) => {
     if (erros.length) return res.status(400).json({ erro: 'Filtros inválidos', detalhes: erros, interpretacao });
 
     const resultados = await executarBusca(f);
+    // Aprendizado: guarda o que o usuário logado pesquisou (alimenta o perfil de interesses).
+    if (req.usuario) {
+      await query('INSERT INTO buscas (usuario_id, texto, filtros, n_resultados) VALUES ($1, $2, $3, $4)',
+        [req.usuario.id, texto.trim().slice(0, 300), JSON.stringify(interpretacao.filtros), resultados.length]);
+    }
     res.json({
       texto,
       interpretacao,                 // o que a IA (ou as regras) entendeu

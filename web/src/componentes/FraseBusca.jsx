@@ -52,7 +52,23 @@ export function FraseBusca({ filtros, categorias, mudar }) {
                 onClick={() => mudar({ perto_de: filtros.perto_de ? '' : 'praca' })}>
           fica perto de {NOMES_PONTO[ponto]}
         </button>
+        <button type="button" className="condicao" aria-pressed={!!filtros.aberto_hoje}
+                onClick={() => mudar({ aberto_hoje: !filtros.aberto_hoje, aberto: false })}>
+          abre hoje
+        </button>
       </div>
+
+      {filtros.termos?.length > 0 && (
+        <div className="termos" aria-label="O que o lugar deve ter">
+          <span className="nota">que tenha:</span>
+          {filtros.termos.map((t) => (
+            <button key={t} type="button" className="etiqueta removivel" title="Tirar este termo"
+                    onClick={() => mudar({ termos: filtros.termos.filter((x) => x !== t) })}>
+              {t} ×
+            </button>
+          ))}
+        </div>
+      )}
 
       {filtros.aberto && (
         <div className="quando">

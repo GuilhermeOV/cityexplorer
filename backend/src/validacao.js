@@ -6,7 +6,7 @@
 
 export const TIPOS_PONTO = ['praca', 'parque', 'museu', 'monumento', 'igreja', 'outro'];
 const BOOLEANOS = ['pet_friendly', 'area_externa', 'wifi', 'acessivel'];
-const ACEITOS = ['lat', 'lon', 'raio', 'categoria', 'perto_de', 'aberto', 'preco_max', 'limite', ...BOOLEANOS];
+const ACEITOS = ['lat', 'lon', 'raio', 'categoria', 'perto_de', 'aberto', 'aberto_hoje', 'termos', 'preco_max', 'limite', ...BOOLEANOS];
 
 function numero(valor, nome, min, max, erros) {
   const n = Number(valor);
@@ -66,6 +66,22 @@ export function validarBusca(entrada, categoriasValidas) {
     if (entrada.aberto === 'agora') f.aberto = new Date().toISOString();
     else if (!Number.isNaN(Date.parse(entrada.aberto))) f.aberto = new Date(entrada.aberto).toISOString();
     else erros.push('aberto deve ser "agora" ou uma data/hora ISO (ex.: 2026-10-10T21:00:00-03:00)');
+  }
+
+  // "aberto hoje": está aberto agora ou ainda abre hoje (true ou data/hora ISO de referência)
+  if (entrada.aberto_hoje !== undefined && entrada.aberto_hoje !== '' && entrada.aberto_hoje !== false && entrada.aberto_hoje !== 'false') {
+    if (entrada.aberto_hoje === true || entrada.aberto_hoje === 'true') f.aberto_hoje = new Date().toISOString();
+    else if (!Number.isNaN(Date.parse(entrada.aberto_hoje))) f.aberto_hoje = new Date(entrada.aberto_hoje).toISOString();
+    else erros.push('aberto_hoje deve ser true ou uma data/hora ISO');
+  }
+
+  // Termos livres: o que o lugar deve servir/oferecer ("chopp de vinho", "música ao vivo").
+  // Aceita lista ou texto separado por vírgula; até 5 termos de 2 a 60 caracteres.
+  if (entrada.termos !== undefined && entrada.termos !== '') {
+    const lista = (Array.isArray(entrada.termos) ? entrada.termos : String(entrada.termos).split(','))
+      .map((t) => String(t).trim()).filter(Boolean);
+    if (lista.length > 5 || lista.some((t) => t.length < 2 || t.length > 60)) erros.push('termos: até 5, cada um com 2 a 60 caracteres');
+    else if (lista.length) f.termos = lista;
   }
 
   return { filtros: f, erros };

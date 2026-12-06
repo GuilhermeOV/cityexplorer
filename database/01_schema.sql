@@ -77,8 +77,17 @@ CREATE TABLE estabelecimentos (
     -- origem do registro: 'ficticio' (dados de teste), 'openstreetmap'
     -- (importado de dados abertos reais) ou 'painel' (cadastrado pelo responsável)
     fonte           VARCHAR(20)  NOT NULL DEFAULT 'painel'
-                    CHECK (fonte IN ('ficticio', 'openstreetmap', 'painel')),
-    osm_id          VARCHAR(30)  UNIQUE          -- ex.: 'node/123'; evita importar duas vezes
+                    CHECK (fonte IN ('ficticio', 'openstreetmap', 'painel', 'web')),
+    osm_id          VARCHAR(30)  UNIQUE,         -- ex.: 'node/123'; evita importar duas vezes
+    -- busca ampla (pós-entrega): o que o lugar serve/oferece, em termos curtos
+    -- e sem acento, como 'chopp', 'chopp de vinho', 'musica ao vivo'
+    tags            TEXT[]       NOT NULL DEFAULT '{}',
+    especialidades  TEXT,                         -- resumo em texto livre
+    instagram       VARCHAR(200),
+    site            VARCHAR(300),
+    fontes_info     JSONB        NOT NULL DEFAULT '[]',  -- [{url, titulo}] de onde veio cada informação
+    enriquecido_em  TIMESTAMPTZ,                  -- quando a IA pesquisou este lugar na web
+    origem_horario  VARCHAR(20)                   -- 'ficticio', 'openstreetmap', 'web' ou 'painel'
 );
 
 -- ---------------------------------------------------------------------
@@ -179,3 +188,4 @@ CREATE INDEX idx_eventos_periodo              ON eventos (inicio, fim);
 CREATE INDEX idx_horarios_estab_dia           ON horarios_funcionamento (estabelecimento_id, dia_semana);
 CREATE INDEX idx_interacoes_usuario           ON interacoes (usuario_id, criado_em DESC);
 CREATE INDEX idx_avaliacoes_estabelecimento   ON avaliacoes (estabelecimento_id);
+CREATE INDEX idx_estabelecimentos_tags        ON estabelecimentos USING GIN (tags);

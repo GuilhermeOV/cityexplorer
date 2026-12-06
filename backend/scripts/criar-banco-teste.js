@@ -22,7 +22,7 @@ await c1.end();
 
 const c2 = new pg.Client({ connectionString: destino.toString() });
 await c2.connect();
-for (const arq of ['01_schema.sql', '02_funcoes.sql', '03_seed.sql', '05_autenticacao.sql']) {
+for (const arq of ['01_schema.sql', '02_funcoes.sql', '03_seed.sql', '05_autenticacao.sql', '08_web_e_aprendizado.sql']) {
   await c2.query(fs.readFileSync(path.join(SQL, arq), 'utf8'));
   console.log('ok', arq);
 }

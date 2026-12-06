@@ -50,6 +50,7 @@ rotasEstabelecimentos.get('/:id', async (req, res, next) => {
       `SELECT e.id, e.nome, e.descricao, c.nome AS categoria, e.endereco, e.telefone, e.faixa_preco,
               ST_Y(e.localizacao::geometry) AS lat, ST_X(e.localizacao::geometry) AS lon,
               e.pet_friendly, e.area_externa, e.wifi, e.acessivel, e.fonte,
+              e.tags, e.especialidades, e.instagram, e.site, e.fontes_info, e.enriquecido_em, e.origem_horario,
               esta_aberto(e.id) AS aberto_agora, EXISTS (SELECT 1 FROM horarios_funcionamento h WHERE h.estabelecimento_id = e.id) AS horario_informado,
               (SELECT round(avg(nota), 1)::float FROM avaliacoes a WHERE a.estabelecimento_id = e.id) AS nota_media,
               (SELECT count(*)::int FROM avaliacoes a WHERE a.estabelecimento_id = e.id) AS total_avaliacoes

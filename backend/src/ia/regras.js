@@ -35,6 +35,17 @@ const PONTOS = [
   [/\b(monumento)/, 'monumento'],
 ];
 
+// Termos livres conhecidos (o que o lugar serve/oferece). O texto do pedido
+// é comparado sem acento; o termo guardado é o usado na busca.
+const TERMOS = [
+  [/chopp? de vinho|chope de vinho/, 'chopp de vinho'], [/\bchopp?\b|\bchope\b/, 'chopp'],
+  [/cerveja artesanal/, 'cerveja artesanal'], [/musica ao vivo|som ao vivo|banda/, 'musica ao vivo'],
+  [/karaok/, 'karaoke'], [/happy hour/, 'happy hour'], [/sinuca|bilhar/, 'sinuca'],
+  [/rodizio/, 'rodizio'], [/sushi|japones/, 'sushi'], [/hamburguer artesanal|burger artesanal/, 'hamburguer artesanal'],
+  [/drinks?\b|coquetel/, 'drinks'], [/\bvinhos?\b/, 'vinho'], [/espaco kids|brinquedoteca/, 'espaco kids'],
+  [/telao|jogo do|futebol/, 'telao'], [/vegano|vegetariano/, 'vegetariano'], [/self.?service/, 'self-service'],
+];
+
 const DIAS = { domingo: 0, segunda: 1, terca: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6 };
 
 // Data/hora em Brasília (UTC-3, sem horário de verão desde 2019) no formato ISO.
@@ -102,6 +113,16 @@ export function interpretarPorRegras(texto, categoriasValidas, agora = new Date(
 
   if (/\b(barato|barata|baratinho|em conta|economico|sem gastar muito)\b/.test(t)) f.preco_max = 2;
 
+  const termos = [];
+  for (const [re, termo] of TERMOS) if (re.test(t) && !termos.some((x) => x.includes(termo))) termos.push(termo);
+  if (termos.length) f.termos = termos.slice(0, 5);
+
+  // "abertos hoje" sem hora: aberto ou ainda abre hoje
+  if (/\b(aberto|aberta|abertos|abertas|funcionando|funcione|abre)\b.*\bhoje\b|\bhoje\b.*\b(aberto|aberta|abertos|abertas|funcionando)\b/.test(t)
+      && !/\b\d{1,2}\s*(h|:)|a noite|de manha|a tarde/.test(t)) {
+    f.aberto_hoje = true;
+    return f;
+  }
   const quando = interpretarQuando(t, agora);
   if (quando) f.aberto = quando;
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   buscarCategorias, buscarLugares, buscarPontos, buscaNatural, buscarRecomendacoes, registrarInteracao,
-  gerarRoteiro, guardarToken, quemSouEu, temToken,
+  gerarRoteiro, guardarToken, quemSouEu, temToken, procurarNaWeb,
 } from './api.js';
 import { Roteiro } from './componentes/Roteiro.jsx';
 import { ParaVoce } from './componentes/ParaVoce.jsx';
@@ -12,13 +12,14 @@ import { Detalhes } from './componentes/Detalhes.jsx';
 import { Mapa } from './componentes/Mapa.jsx';
 import { Entrar } from './componentes/Entrar.jsx';
 import { Painel } from './componentes/Painel.jsx';
+import { Icone, COR_CATEGORIA } from './componentes/Icones.jsx';
 
-// Ponto de partida padrão: centro de Uberaba, onde estão os dados de teste.
+// Ponto de partida padrão: centro de Uberaba.
 const CENTRO = { lat: -19.748, lon: -47.932, rotulo: 'Centro de Uberaba' };
 
 const FILTROS_INICIAIS = {
   categoria: '', raio: 2000, pet_friendly: false, area_externa: false, wifi: false,
-  acessivel: false, perto_de: '', preco_max: 0, aberto: false, momento: '',
+  acessivel: false, perto_de: '', preco_max: 0, aberto: false, momento: '', aberto_hoje: false, termos: [],
 };
 
 // ISO -> valor do campo <input type="datetime-local"> (hora local do navegador)
@@ -27,6 +28,10 @@ function paraCampoDataHora(iso) {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+
+const ABAS = [
+  ['buscar', 'Explorar', 'lupa'], ['paravoce', 'Para você', 'estrela'], ['roteiro', 'Roteiro', 'rota'],
+];
 
 export default function App() {
   const [origem, setOrigem] = useState(CENTRO);
@@ -46,7 +51,7 @@ export default function App() {
     buscarCategorias().then((c) => setTodasCategorias(c.categorias)).catch((e) => setErro(e.message));
   }, []);
 
-  // ----- Sessão (Etapa 7) -----
+  // ----- Sessão -----
   const [usuario, setUsuario] = useState(null);
   const [mostrarEntrar, setMostrarEntrar] = useState(false);
   useEffect(() => {
@@ -63,8 +68,7 @@ export default function App() {
   const sair = () => { guardarToken(null); setUsuario(null); setRecs(null); setRoteiro(null); setModo('buscar'); setSelecionadoId(null); };
   const ehEquipe = usuario && usuario.papel !== 'usuario';
 
-  // Refaz a busca sempre que um filtro ou o ponto de partida muda
-  // (com uma pequena espera para não disparar uma busca a cada clique rápido).
+  // Refaz a busca sempre que um filtro ou o ponto de partida muda.
   useEffect(() => {
     setCarregando(true);
     const t = setTimeout(() => {
@@ -76,12 +80,11 @@ export default function App() {
     return () => clearTimeout(t);
   }, [origem, filtros]);
 
-  // ----- Aba "Para você" (Etapa 5) -----
+  // ----- Para você (recomendação + o que aprendeu) -----
   const [recs, setRecs] = useState(null);
   const [carregandoRecs, setCarregandoRecs] = useState(false);
   const [erroRecs, setErroRecs] = useState('');
   const RAIO_RECS = 5000;
-
   const carregarRecs = () => {
     if (!usuario) return;
     setCarregandoRecs(true);
@@ -90,13 +93,17 @@ export default function App() {
       .catch((e) => setErroRecs(e.message))
       .finally(() => setCarregandoRecs(false));
   };
-  useEffect(() => { if (modo === 'paravoce') carregarRecs(); }, [modo, usuario, origem]); // eslint-disable-line
-
+  useEffect(() => { if (usuario) carregarRecs(); }, [usuario, origem]); // eslint-disable-line
+  useEffect(() => { if (modo === 'paravoce') carregarRecs(); }, [modo]); // eslint-disable-line
   const curtir = async (id) => { await registrarInteracao(id, 'curtiu').catch(() => {}); carregarRecs(); };
-  // Abrir os detalhes de uma recomendação conta como "visualizou" (sinal fraco).
-  const abrirRecomendacao = (id) => { setSelecionadoId(id); registrarInteracao(id, 'visualizou').catch(() => {}); };
+  const abrirLugar = (id) => { setSelecionadoId(id); if (usuario) registrarInteracao(id, 'visualizou').catch(() => {}); };
 
-  // ----- Aba "Roteiro" (Etapa 6) -----
+  // sugestões de busca vindas do que o sistema aprendeu
+  const nomeInteresse = (chave) => (chave.startsWith('tag:') ? chave.slice(4)
+    : chave.startsWith('cat:') ? todasCategorias.find((c) => String(c.id) === chave.slice(4))?.nome?.toLowerCase() : null);
+  const sugestoes = (recs?.interesses ?? []).map((i) => nomeInteresse(i.chave)).filter(Boolean).slice(0, 5);
+
+  // ----- Roteiro -----
   const [roteiro, setRoteiro] = useState(null);
   const [carregandoRoteiro, setCarregandoRoteiro] = useState(false);
   const [erroRoteiro, setErroRoteiro] = useState('');
@@ -108,19 +115,20 @@ export default function App() {
       .finally(() => setCarregandoRoteiro(false));
   };
 
-  // ----- Painel (Etapa 7) -----
+  // ----- Painel -----
   const [locaisPainel, setLocaisPainel] = useState([]);
   const [cliqueMapa, setCliqueMapa] = useState(null);
 
-  // ----- Busca em linguagem natural (Etapa 4) -----
+  // ----- Busca em linguagem natural + pesquisa na web -----
   const [natural, setNatural] = useState(null);
   const [interpretando, setInterpretando] = useState(false);
+  const [web, setWeb] = useState(null);
 
-  const mudar = (parcial) => { setFiltros((f) => ({ ...f, ...parcial })); setSelecionadoId(null); setNatural(null); };
+  const mudar = (parcial) => { setFiltros((f) => ({ ...f, ...parcial })); setSelecionadoId(null); setNatural(null); setWeb(null); };
 
-  // A API devolve os filtros entendidos e a tela preenche a frase com eles.
   const interpretarTexto = async (texto) => {
-    setInterpretando(true);
+    setModo('buscar');
+    setInterpretando(true); setWeb(null);
     try {
       const r = await buscaNatural(texto, origem, filtros.raio);
       const f = r.filtros_aplicados;
@@ -131,12 +139,19 @@ export default function App() {
         pet_friendly: !!f.pet_friendly, area_externa: !!f.area_externa, wifi: !!f.wifi, acessivel: !!f.acessivel,
         perto_de: f.perto_de ?? '', preco_max: f.preco_max ?? 0,
         aberto: !!f.aberto, momento: f.aberto && !agora ? paraCampoDataHora(f.aberto) : '',
+        aberto_hoje: !!f.aberto_hoje, termos: f.termos ?? [],
       });
       setSelecionadoId(null);
       setNatural(r);
+      if (usuario) carregarRecs();             // a busca entra no perfil: atualiza o "aprendi"
     } catch (e) {
       setNatural({ erro: e.message });
     } finally { setInterpretando(false); }
+  };
+
+  const pesquisarWeb = async (texto) => {
+    setWeb({ carregando: true });
+    try { setWeb({ dados: await procurarNaWeb(texto, origem) }); } catch (e) { setWeb({ erro: e.message }); }
   };
 
   const usarMinhaLocalizacao = () => {
@@ -150,15 +165,27 @@ export default function App() {
   const trocarModo = (m) => { setModo(m); setSelecionadoId(null); setCliqueMapa(null); };
   const pedirLogin = (
     <div className="pedir-login">
-      <p>Entre na sua conta para ver sugestões feitas para você e montar roteiros com o seu gosto.</p>
+      <Icone nome="estrela" tamanho={28} />
+      <p>Entre para ver sugestões feitas para você, que melhoram a cada busca, e montar roteiros com o seu gosto.</p>
       <button type="button" className="botao" onClick={() => setMostrarEntrar(true)}>Entrar ou criar conta</button>
     </div>
   );
 
   let conteudo;
   if (selecionadoId && modo !== 'painel') conteudo = <Detalhes id={selecionadoId} voltar={() => setSelecionadoId(null)} />;
-  else if (modo === 'buscar') conteudo = <Lista resultados={resultados} carregando={carregando} erro={erro} selecionar={setSelecionadoId} />;
-  else if (modo === 'painel') {
+  else if (modo === 'buscar') {
+    conteudo = (
+      <>
+        <BuscaNatural aoInterpretar={interpretarTexto} carregando={interpretando} retorno={natural} sugestoes={sugestoes}
+          web={web} aoProcurarWeb={pesquisarWeb} logado={!!usuario} pedirLogin={() => setMostrarEntrar(true)} selecionar={abrirLugar} />
+        <details className="ajustes">
+          <summary><Icone nome="ajustes" tamanho={16} /> Ajustar filtros</summary>
+          <FraseBusca filtros={filtros} categorias={categorias} mudar={mudar} />
+        </details>
+        <Lista resultados={resultados} carregando={carregando} erro={erro} selecionar={abrirLugar} termos={filtros.termos} selecionadoId={selecionadoId} />
+      </>
+    );
+  } else if (modo === 'painel') {
     conteudo = ehEquipe
       ? <Painel usuario={usuario} categorias={todasCategorias} cliqueMapa={cliqueMapa} mostrarNoMapa={setLocaisPainel} />
       : pedirLogin;
@@ -166,10 +193,12 @@ export default function App() {
   else if (modo === 'roteiro') {
     conteudo = <Roteiro gerar={montarRoteiro} roteiro={roteiro} carregando={carregandoRoteiro} erro={erroRoteiro} selecionar={setSelecionadoId} />;
   } else {
-    conteudo = <ParaVoce dados={recs} carregando={carregandoRecs} erro={erroRecs} selecionar={abrirRecomendacao} curtir={curtir} />;
+    conteudo = <ParaVoce dados={recs} carregando={carregandoRecs} erro={erroRecs} selecionar={abrirLugar} curtir={curtir}
+                         categorias={todasCategorias} buscar={interpretarTexto} />;
   }
 
-  const noMapa = modo === 'buscar' ? resultados
+  const webNoMapa = modo === 'buscar' && web?.dados ? web.dados.resultados : [];
+  const noMapa = modo === 'buscar' ? [...(resultados ?? []), ...webNoMapa.filter((w) => !resultados?.some((r) => r.id === w.id))]
     : modo === 'roteiro' ? roteiro?.paradas.map((p) => ({ ...p, aberto: true }))
     : modo === 'painel' ? locaisPainel.map((l) => ({ ...l, aberto: l.aberto_agora, horario_informado: l.horarios.length > 0 }))
     : recs?.resultados.map((r) => ({ ...r, aberto: r.aberto_agora }));
@@ -179,37 +208,32 @@ export default function App() {
       <aside className="painel">
         <header className="topo">
           <div className="topo-linha">
-            <h1 className="marca">CityExplorer</h1>
+            <h1 className="marca"><span className="marca-ponto" aria-hidden="true" />CityExplorer</h1>
             {usuario
-              ? <span className="sessao">Olá, {usuario.nome.split(' ')[0]} · <button type="button" className="link" onClick={sair}>Sair</button></span>
-              : <button type="button" className="link" onClick={() => setMostrarEntrar(true)}>Entrar</button>}
+              ? <span className="sessao"><span className="avatar" aria-hidden="true">{usuario.nome[0]}</span> {usuario.nome.split(' ')[0]} · <button type="button" className="link" onClick={sair}>Sair</button></span>
+              : <button type="button" className="botao pequeno claro" onClick={() => setMostrarEntrar(true)}>Entrar</button>}
           </div>
-          <p className="partida">
-            Partindo de: {origem.rotulo}{' '}
+          <div className="partida">
+            <Icone nome="local" tamanho={16} /> {origem.rotulo}
             {origem === CENTRO
               ? <button type="button" className="link" onClick={usarMinhaLocalizacao}>usar minha localização</button>
               : <button type="button" className="link" onClick={() => setOrigem(CENTRO)}>voltar ao centro</button>}
-          </p>
+          </div>
           {avisoLocal && <p className="aviso">{avisoLocal}</p>}
+          <nav className="abas" aria-label="Seções">
+            {[...ABAS, ...(ehEquipe ? [['painel', 'Painel', 'painel']] : [])].map(([id, rotulo, icone]) => (
+              <button key={id} type="button" aria-pressed={modo === id} onClick={() => trocarModo(id)}>
+                <Icone nome={icone} tamanho={17} /> {rotulo}
+              </button>
+            ))}
+          </nav>
         </header>
-
-        <nav className="abas" aria-label="Modo">
-          <button type="button" aria-pressed={modo === 'buscar'} onClick={() => trocarModo('buscar')}>Buscar</button>
-          <button type="button" aria-pressed={modo === 'paravoce'} onClick={() => trocarModo('paravoce')}>Para você</button>
-          <button type="button" aria-pressed={modo === 'roteiro'} onClick={() => trocarModo('roteiro')}>Roteiro</button>
-          {ehEquipe && <button type="button" aria-pressed={modo === 'painel'} onClick={() => trocarModo('painel')}>Painel</button>}
-        </nav>
-
-        {modo === 'buscar' && (
-          <>
-            <BuscaNatural aoInterpretar={interpretarTexto} carregando={interpretando} retorno={natural} />
-            <FraseBusca filtros={filtros} categorias={categorias} mudar={mudar} />
-          </>
-        )}
 
         <div className="resultados">{conteudo}</div>
 
-        <footer className="rodape">Lugares reais de Uberaba: © colaboradores do OpenStreetMap (ODbL). Lugares com o selo <span className="selo-ficticio">fictício</span> são dados de teste.</footer>
+        <footer className="rodape">
+          Lugares reais de Uberaba: © colaboradores do OpenStreetMap (ODbL) e pesquisas na web com fonte. <span className="selo-ficticio">fictício</span> = dado de teste.
+        </footer>
       </aside>
 
       <main className="area-mapa">
@@ -219,13 +243,12 @@ export default function App() {
               pontos={pontos}
               aoClicar={modo === 'painel' ? (lat, lon) => setCliqueMapa({ lat, lon, t: Date.now() }) : null}
               marcador={modo === 'painel' ? cliqueMapa : null}
-              selecionadoId={selecionadoId} selecionar={modo === 'painel' ? () => {} : setSelecionadoId} />
+              selecionadoId={selecionadoId} selecionar={modo === 'painel' ? () => {} : abrirLugar} />
         <div className="legenda" aria-hidden="true">
-          <span><i className="l-aberto" /> Aberto</span>
-          <span><i className="l-fechado" /> Fechado</span>
-          <span><i className="l-sem" /> Horário não informado</span>
-          <span><i className="l-ponto" /> Praça ou parque</span>
-          <span><i className="l-voce" /> Você</span>
+          {Object.entries(COR_CATEGORIA).map(([c, cor]) => <span key={c}><i style={{ background: cor }} /> {c}</span>)}
+          <span className="legenda-sep"><i className="l-cheio" /> aberto</span>
+          <span><i className="l-claro" /> fechado</span>
+          <span><i className="l-sem" /> sem horário</span>
         </div>
       </main>
 

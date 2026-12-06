@@ -35,6 +35,8 @@ export function montarParametros(origem, f) {
   if (f.perto_de) p.set('perto_de', f.perto_de);
   if (f.preco_max) p.set('preco_max', f.preco_max);
   if (f.aberto) p.set('aberto', f.momento ? new Date(f.momento).toISOString() : 'agora');
+  else if (f.aberto_hoje) p.set('aberto_hoje', 'true');
+  if (f.termos?.length) p.set('termos', f.termos.join(','));
   return p;
 }
 
@@ -72,3 +74,7 @@ export const salvarEvento = (id, dados) => (id
   ? pedir(`/eventos/${id}`, { metodo: 'PUT', corpo: dados })
   : pedir('/eventos', { metodo: 'POST', corpo: dados }));
 export const excluirEvento = (id) => pedir(`/eventos/${id}`, { metodo: 'DELETE' });
+
+// Pesquisa na web ao vivo (pós-entrega): exige login
+export const procurarNaWeb = (texto, origem) =>
+  pedir('/busca-web', { metodo: 'POST', corpo: { texto, lat: origem.lat, lon: origem.lon } });

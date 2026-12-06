@@ -3,6 +3,17 @@
 -- Funções do banco usadas pela API
 -- =====================================================================
 
+-- Extensões para a busca por termos livres: unaccent ignora acentos
+-- ("musica" encontra "música"); pg_trgm acelera buscas por trechos de texto.
+CREATE EXTENSION IF NOT EXISTS unaccent;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+-- unaccent() não é IMMUTABLE; este invólucro permite usá-la em índices.
+CREATE OR REPLACE FUNCTION f_norm(t TEXT) RETURNS TEXT
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT lower(public.unaccent('public.unaccent'::regdictionary, coalesce(t, '')));
+$$;
+
 -- ---------------------------------------------------------------------
 -- esta_aberto(estabelecimento, momento)
 -- Responde se o estabelecimento está aberto num dado momento, no fuso
@@ -35,6 +46,43 @@ LANGUAGE sql STABLE AS $$
 $$;
 
 -- ---------------------------------------------------------------------
+-- abre_hoje(estabelecimento, momento)
+-- "Aberto hoje": está aberto agora OU ainda vai abrir hoje (no fuso de
+-- Uberaba). Ex.: às 15h, um bar que abre às 18h "abre hoje".
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION abre_hoje(p_estabelecimento_id BIGINT,
+                                     p_momento TIMESTAMPTZ DEFAULT now())
+RETURNS BOOLEAN
+LANGUAGE sql STABLE AS $$
+    WITH agora AS (
+        SELECT EXTRACT(DOW FROM (p_momento AT TIME ZONE 'America/Sao_Paulo'))::int AS dia,
+               (p_momento AT TIME ZONE 'America/Sao_Paulo')::time                AS hora
+    )
+    SELECT esta_aberto(p_estabelecimento_id, p_momento) OR EXISTS (
+        SELECT 1 FROM horarios_funcionamento h, agora a
+        WHERE h.estabelecimento_id = p_estabelecimento_id
+          AND h.dia_semana = a.dia
+          AND h.abre > a.hora                       -- ainda vai abrir hoje
+    );
+$$;
+
+-- ---------------------------------------------------------------------
+-- termos_atendidos(estabelecimento, termos)
+-- Quantos dos termos livres pedidos ("chopp de vinho", "musica ao vivo")
+-- aparecem nas tags, no nome, na descrição ou nas especialidades do lugar.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION termos_atendidos(p_estabelecimento_id BIGINT, p_termos TEXT[])
+RETURNS INTEGER
+LANGUAGE sql STABLE AS $$
+    SELECT count(*)::int
+    FROM unnest(p_termos) AS t(termo), estabelecimentos e
+    WHERE e.id = p_estabelecimento_id
+      AND (EXISTS (SELECT 1 FROM unnest(e.tags) AS g(tag) WHERE f_norm(g.tag) LIKE '%' || f_norm(t.termo) || '%')
+           OR f_norm(e.nome || ' ' || coalesce(e.descricao, '') || ' ' || coalesce(e.especialidades, ''))
+              LIKE '%' || f_norm(t.termo) || '%');
+$$;
+
+-- ---------------------------------------------------------------------
 -- buscar_estabelecimentos(...)
 -- (Etapa 2: passou a devolver também lat, lon, endereço e faixa de preço,
 --  para o mapa. Como o formato de retorno mudou, a função antiga precisa
@@ -48,6 +96,7 @@ $$;
 --   p_perto_de = 'praca', p_aberto_em = now()
 -- ---------------------------------------------------------------------
 DROP FUNCTION IF EXISTS buscar_estabelecimentos(DOUBLE PRECISION, DOUBLE PRECISION, INTEGER, TEXT, BOOLEAN, BOOLEAN, BOOLEAN, BOOLEAN, SMALLINT, TEXT, INTEGER, TIMESTAMPTZ, INTEGER);
+DROP FUNCTION IF EXISTS buscar_estabelecimentos(DOUBLE PRECISION, DOUBLE PRECISION, INTEGER, TEXT, BOOLEAN, BOOLEAN, BOOLEAN, BOOLEAN, SMALLINT, TEXT, INTEGER, TIMESTAMPTZ, INTEGER, TIMESTAMPTZ, TEXT[]);
 
 CREATE OR REPLACE FUNCTION buscar_estabelecimentos(
     p_lat              DOUBLE PRECISION,
@@ -62,7 +111,9 @@ CREATE OR REPLACE FUNCTION buscar_estabelecimentos(
     p_perto_de         TEXT        DEFAULT NULL,   -- tipo de ponto de interesse
     p_dist_ponto_m     INTEGER     DEFAULT 300,
     p_aberto_em        TIMESTAMPTZ DEFAULT NULL,
-    p_limite           INTEGER     DEFAULT 20
+    p_limite           INTEGER     DEFAULT 20,
+    p_aberto_hoje      TIMESTAMPTZ DEFAULT NULL,   -- "aberto hoje" a partir deste momento
+    p_termos           TEXT[]      DEFAULT NULL    -- termos livres: 'chopp de vinho'...
 )
 RETURNS TABLE (
     id            BIGINT,
@@ -76,7 +127,9 @@ RETURNS TABLE (
     aberto        BOOLEAN,
     ponto_proximo VARCHAR,
     fonte             VARCHAR,     -- 'ficticio', 'openstreetmap' ou 'painel'
-    horario_informado BOOLEAN      -- FALSE = a fonte não informa o horário
+    horario_informado BOOLEAN,     -- FALSE = a fonte não informa o horário
+    tags              TEXT[],
+    termos_atendidos  INTEGER      -- quantos dos termos pedidos o lugar atende
 )
 LANGUAGE sql STABLE AS $$
     WITH origem AS (
@@ -96,7 +149,9 @@ LANGUAGE sql STABLE AS $$
                AND ST_DWithin(pi.localizacao, e.localizacao, p_dist_ponto_m)
              ORDER BY ST_Distance(pi.localizacao, e.localizacao) LIMIT 1),
            e.fonte,
-           EXISTS (SELECT 1 FROM horarios_funcionamento h WHERE h.estabelecimento_id = e.id)
+           EXISTS (SELECT 1 FROM horarios_funcionamento h WHERE h.estabelecimento_id = e.id),
+           e.tags,
+           CASE WHEN p_termos IS NULL THEN NULL ELSE termos_atendidos(e.id, p_termos) END
     FROM estabelecimentos e
     JOIN categorias c ON c.id = e.categoria_id
     CROSS JOIN origem o
@@ -109,10 +164,13 @@ LANGUAGE sql STABLE AS $$
       AND (p_acessivel       IS NULL OR e.acessivel    = p_acessivel)
       AND (p_faixa_preco_max IS NULL OR e.faixa_preco <= p_faixa_preco_max)
       AND (p_aberto_em       IS NULL OR esta_aberto(e.id, p_aberto_em))
+      AND (p_aberto_hoje     IS NULL OR abre_hoje(e.id, p_aberto_hoje))
+      AND (p_termos          IS NULL OR termos_atendidos(e.id, p_termos) > 0)
       AND (p_perto_de IS NULL OR EXISTS (
               SELECT 1 FROM pontos_interesse pi
               WHERE pi.tipo = p_perto_de
                 AND ST_DWithin(pi.localizacao, e.localizacao, p_dist_ponto_m)))
-    ORDER BY ST_Distance(e.localizacao, o.g)
+    ORDER BY CASE WHEN p_termos IS NULL THEN 0 ELSE -termos_atendidos(e.id, p_termos) END,
+             ST_Distance(e.localizacao, o.g)
     LIMIT p_limite;
 $$;

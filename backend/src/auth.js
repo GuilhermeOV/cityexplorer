@@ -41,6 +41,13 @@ export function autenticar(req, res, next) {
   next();
 }
 
+/** Login opcional: se houver token válido, preenche req.usuario; senão segue sem usuário. */
+export function autenticarOpcional(req, _res, next) {
+  const u = lerToken(req);
+  if (u) req.usuario = u;
+  next();
+}
+
 /** Exige um dos papéis informados (depois de autenticar). */
 export const exigirPapel = (...papeis) => (req, res, next) =>
   papeis.includes(req.usuario?.papel) ? next() : res.status(403).json({ erro: 'Seu perfil não tem permissão para esta ação' });

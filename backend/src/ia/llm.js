@@ -32,8 +32,12 @@ function esquema(categorias) {
     preco_max: z.number().int().nullable().describe('Faixa de preço máxima de 1 (barato) a 4 (caro). Use 2 para "barato" ou "em conta".'),
     aberto_em: z.string().nullable()
       .describe('"agora" se o lugar deve estar aberto agora; data-hora ISO 8601 com fuso -03:00 se o usuário citar um momento (ex.: "sábado às 21h"); null se não falar de horário.'),
+    aberto_hoje: z.boolean().nullable()
+      .describe('true se o usuário quer lugares que abram ou estejam abertos HOJE (ex.: "abertos hoje", "que funcione hoje"), sem um horário exato.'),
+    termos: z.array(z.string())
+      .describe('Coisas específicas que o lugar deve servir ou oferecer e que não são filtros acima, em termos curtos como num cardápio (ex.: "chopp de vinho", "música ao vivo", "rodízio de pizza", "sinuca", "cerveja artesanal"). Lista vazia se não houver.'),
     nao_atendido: z.array(z.string())
-      .describe('Partes do pedido que não correspondem a nenhum filtro acima (ex.: "música ao vivo"). Lista vazia se tudo foi atendido.'),
+      .describe('Partes do pedido que não cabem em nenhum campo acima, nem em termos (ex.: "lugar romântico"). Lista vazia se tudo foi atendido.'),
   });
 }
 
@@ -50,7 +54,10 @@ Regras:
 - Nunca invente lugares, nomes ou endereços. Você só devolve filtros; quem busca os lugares é o banco de dados.
 - "aberto", "funcionando", "agora" indicam aberto_em = "agora".
 - Datas relativas ("hoje à noite", "amanhã de manhã", "sábado") devem ser convertidas usando a data e hora atuais informadas. "À noite" = 20:00, "de manhã" = 09:00, "à tarde" = 15:00.
-- Coloque em nao_atendido o que o usuário pediu e não cabe em nenhum filtro.`;
+- O que o lugar deve servir ou oferecer (bebidas, pratos, música, jogos, ambiente) vai em termos, com palavras curtas.
+- "Hoje"/"abertos hoje" sem hora exata = aberto_hoje true; com hora exata, use aberto_em.
+- A busca já parte da localização do usuário: "perto de mim", "aqui perto" não vão em nao_atendido.
+- Coloque em nao_atendido só o que não cabe em nenhum campo.`;
 
 /**
  * Pede ao LLM que converta o texto em filtros.
@@ -84,6 +91,8 @@ export async function interpretarComLLM(texto, categorias, agora = new Date()) {
   if (s.perto_de) f.perto_de = s.perto_de;
   if (s.preco_max) f.preco_max = s.preco_max;
   if (s.aberto_em) f.aberto = s.aberto_em;
+  else if (s.aberto_hoje) f.aberto_hoje = true;
+  if (s.termos?.length) f.termos = s.termos.slice(0, 5);
 
   return {
     filtros: f,

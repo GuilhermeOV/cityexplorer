@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { MapContainer, TileLayer, Circle, CircleMarker, Polyline, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { corDe } from './Icones.jsx';
 
 // Centraliza o mapa no lugar escolhido ou enquadra o raio de busca.
 function Enquadrar({ origem, raio, selecionado, rota }) {
@@ -29,6 +30,7 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
   const selecionado = resultados?.find((r) => r.id === selecionadoId);
   return (
     <MapContainer center={[origem.lat, origem.lon]} zoom={15} className="mapa" aria-label="Mapa com os resultados">
+      {/* Mapa base do OpenStreetMap; o CSS (.leaflet-tile-pane) suaviza as cores para destacar os lugares */}
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -49,8 +51,13 @@ export function Mapa({ origem, raio, resultados, pontos, selecionadoId, selecion
       )}
 
       {resultados?.map((r) => (
-        <CircleMarker key={r.id} center={[r.lat, r.lon]} radius={r.id === selecionadoId ? 12 : 9}
-          pathOptions={{ className: `lugar ${r.horario_informado === false ? 'lugar-sem-horario' : r.aberto ? 'lugar-aberto' : 'lugar-fechado'} ${r.id === selecionadoId ? 'lugar-sel' : ''}` }}
+        // cor = categoria; cheio = aberto; claro = fechado; borda tracejada = horário não informado
+        <CircleMarker key={r.id} center={[r.lat, r.lon]} radius={r.id === selecionadoId ? 12 : r.ordem ? 10 : 8}
+          pathOptions={{
+            className: `lugar${r.id === selecionadoId ? ' lugar-sel' : ''}`, color: '#ffffff', weight: r.id === selecionadoId ? 4 : 2,
+            fillColor: corDe(r.categoria), fillOpacity: r.horario_informado === false ? 0.55 : (r.aberto ?? r.aberto_agora) ? 1 : 0.4,
+            dashArray: r.horario_informado === false ? '3 3' : null,
+          }}
           eventHandlers={{ click: () => selecionar(r.id) }}>
           <Tooltip direction="top" offset={[0, -8]} permanent={!!r.ordem}>{r.ordem ? `${r.ordem}. ${r.nome}` : r.nome}{r.fonte === 'ficticio' ? ' (fictício)' : ''}</Tooltip>
         </CircleMarker>

@@ -1,32 +1,19 @@
-import { distancia } from '../formatar.js';
-import { SeloFicticio, Situacao } from './Selos.jsx';
+import { CartaoLugar } from './CartaoLugar.jsx';
 
-export function Lista({ resultados, carregando, erro, selecionar }) {
+export function Lista({ resultados, carregando, erro, selecionar, termos, selecionadoId }) {
   if (erro) return <p className="aviso erro" role="alert">Não foi possível buscar: {erro}. Confira se a API está rodando (npm start na pasta backend).</p>;
-  if (!resultados) return null;
+  if (!resultados) return <div className="esqueleto" aria-hidden="true"><i /><i /><i /></div>;
   if (!resultados.length) {
-    return <p className="aviso">Nenhum lugar atende a todas essas condições. Aumente a distância ou desligue uma das condições.</p>;
+    return <p className="vazio">Nenhum lugar atende a todas essas condições aqui no banco. Aumente a distância, tire uma condição ou procure na web.</p>;
   }
   return (
     <>
       <p className="contagem" aria-live="polite">
-        {carregando ? 'Atualizando…' : `${resultados.length} ${resultados.length === 1 ? 'lugar encontrado' : 'lugares encontrados'}, do mais perto ao mais longe`}
+        {carregando ? 'Atualizando…' : `${resultados.length} ${resultados.length === 1 ? 'lugar' : 'lugares'}${termos?.length ? ', os que mais combinam primeiro' : ', do mais perto ao mais longe'}`}
       </p>
-      <ol className="lista">
-        {resultados.map((r) => (
-          <li key={r.id}>
-            <button type="button" className="item" onClick={() => selecionar(r.id)}>
-              <span className="item-nome">{r.nome} <SeloFicticio fonte={r.fonte} /></span>
-              <span className="item-dist">{distancia(r.distancia_m)}</span>
-              <span className="item-meta">
-                {r.categoria}
-                <Situacao aberto={r.aberto} informado={r.horario_informado} />
-              </span>
-              {r.ponto_proximo && <span className="item-ponto">Perto da {r.ponto_proximo}</span>}
-            </button>
-          </li>
-        ))}
-      </ol>
+      <div className="cartoes">
+        {resultados.map((r) => <CartaoLugar key={r.id} lugar={r} termos={termos} aoAbrir={selecionar} selecionado={r.id === selecionadoId} />)}
+      </div>
     </>
   );
 }
