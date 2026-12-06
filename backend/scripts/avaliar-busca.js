@@ -37,20 +37,48 @@ const CASOS = [
   ['onde dá pra levar minha avó que usa cadeira de rodas pra tomar café', { categoria: 'Cafeteria', acessivel: true }],
 ];
 
-const CAMPOS = ['categoria', 'raio', 'pet_friendly', 'area_externa', 'wifi', 'acessivel', 'perto_de', 'preco_max', 'aberto'];
+// Pedidos AMPLOS (pós-entrega): o que o lugar deve servir/oferecer e "aberto hoje".
+const AMPLOS = [
+  ['barzinho aberto hoje com chopp de vinho', { categoria: 'Bar', aberto_hoje: true, termos: ['chopp de vinho'] }],
+  ['quero ver música ao vivo hoje, onde tem aberto?', { aberto_hoje: true, termos: ['musica ao vivo'] }],
+  ['onde tem sinuca por aqui', { termos: ['sinuca'] }],
+  ['pizzaria com rodízio de pizza aberta hoje', { categoria: 'Pizzaria', aberto_hoje: true, termos: ['rodizio'] }],
+  ['cafeteria com pão de queijo aberta hoje', { categoria: 'Cafeteria', aberto_hoje: true, termos: ['pao de queijo'] }],
+  ['bar com happy hour e espetinho', { categoria: 'Bar', termos: ['happy hour', 'espetinho'] }],
+  ['sorveteria com açaí e área externa', { categoria: 'Sorveteria', area_externa: true, termos: ['acai'] }],
+  ['bar de cerveja artesanal com música ao vivo', { categoria: 'Bar', termos: ['cerveja artesanal', 'musica ao vivo'] }],
+  ['lanchonete com hambúrguer artesanal', { categoria: 'Lanchonete', termos: ['hamburguer artesanal'] }],
+  ['restaurante com rodízio de carnes aberto hoje', { categoria: 'Restaurante', aberto_hoje: true, termos: ['rodizio de carnes'] }],
+];
+if (process.argv.includes('--amplos')) CASOS.splice(0, CASOS.length, ...AMPLOS);
+else if (process.argv.includes('--todos')) CASOS.push(...AMPLOS);
+
+const CAMPOS = ['categoria', 'raio', 'pet_friendly', 'area_externa', 'wifi', 'acessivel', 'perto_de', 'preco_max', 'aberto', 'aberto_hoje', 'termos'];
+const sem = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// termos: cada termo esperado precisa aparecer (um contém o outro) entre os obtidos.
+// Nos pedidos antigos (sem termos no gabarito) os termos não são avaliados.
+function termosOk(obtidos = [], esperados) {
+  const o = obtidos.map(sem);
+  return esperados.every((e) => o.some((x) => x.includes(sem(e)) || sem(e).includes(x)));
+}
 
 function comparar(obtido, esperado) {
-  let certos = 0;
+  let certos = 0, avaliados = 0;
   const erros = [];
   for (const c of CAMPOS) {
-    const ok = obtido[c] === esperado[c];
-    if (ok) certos++; else erros.push(`${c}: esperado ${esperado[c] ?? '—'}, veio ${obtido[c] ?? '—'}`);
+    if (c === 'termos' && esperado.termos === undefined) continue;
+    avaliados++;
+    const ok = c === 'termos' ? termosOk(obtido.termos, esperado.termos)
+      : c === 'aberto_hoje' ? !!obtido.aberto_hoje === !!esperado.aberto_hoje
+      : obtido[c] === esperado[c];
+    const mostra = (v) => (Array.isArray(v) ? v.join(' + ') : v ?? '—');
+    if (ok) certos++; else erros.push(`${c}: esperado ${mostra(esperado[c])}, veio ${mostra(obtido[c])}`);
   }
-  return { exato: erros.length === 0, certos, erros };
+  return { exato: erros.length === 0, certos, avaliados, erros };
 }
 
 async function avaliar(nome, fn) {
-  let exatos = 0, certos = 0, entrada = 0, saida = 0;
+  let exatos = 0, certos = 0, avaliados = 0, entrada = 0, saida = 0;
   const inicio = Date.now();
   console.log(`\n=== ${nome} ===`);
   for (const [i, [texto, esperado]] of CASOS.entries()) {
@@ -62,10 +90,10 @@ async function avaliar(nome, fn) {
     } catch (e) { obtido = {}; console.log(`  (erro: ${e.message})`); }
     const c = comparar(obtido, esperado);
     if (c.exato) exatos++;
-    certos += c.certos;
+    certos += c.certos; avaliados += c.avaliados;
     console.log(`${c.exato ? 'OK  ' : 'ERRO'} ${String(i + 1).padStart(2)}. ${texto}${c.exato ? '' : `\n        ${c.erros.join('; ')}`}`);
   }
-  const total = CASOS.length * CAMPOS.length;
+  const total = avaliados;
   const seg = ((Date.now() - inicio) / 1000 / CASOS.length).toFixed(2);
   console.log(`Acerto exato: ${exatos}/${CASOS.length} (${Math.round(100 * exatos / CASOS.length)}%)`);
   console.log(`Acerto por filtro: ${certos}/${total} (${(100 * certos / total).toFixed(1)}%)`);

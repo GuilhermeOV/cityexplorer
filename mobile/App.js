@@ -1,11 +1,13 @@
 // CityExplorer — app mobile (React Native + Expo).
 //
-// Versão mínima: busca em linguagem natural, lista de resultados e detalhes.
-// Usa a MESMA API REST da versão web (Etapas 2 a 4): o app só mostra o que a
-// API devolve; a IA, a validação e as consultas ao banco ficam no servidor.
+// Busca em linguagem natural, lista de resultados e detalhes, usando a MESMA
+// API REST da versão web: o app só mostra o que a API devolve; a IA, a
+// validação e as consultas ao banco ficam no servidor.
+// Visual 2: mesma identidade da versão web (azul-petróleo + amarelo-ipê,
+// cor por categoria, especialidades e fontes das informações).
 import { useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, FlatList, Linking, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import Constants from 'expo-constants';
@@ -22,11 +24,12 @@ function enderecoApi() {
 }
 const API = enderecoApi();
 
-// Mesmo ponto de partida da versão web (dados de teste no centro de Uberaba).
 const CENTRO = { lat: -19.748, lon: -47.932 };
-const EXEMPLOS = ['bar que aceite pet perto de praça aberto agora', 'café com wi-fi pra trabalhar', 'sorvete pertinho daqui'];
+const EXEMPLOS = ['barzinho aberto hoje com chopp', 'café com pão de queijo aberto hoje', 'música ao vivo perto de mim', 'açaí com área externa'];
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-const C = { tinta: '#13343b', ipe: '#f2b705', papel: '#f5f7f4', suave: '#5e6e72', linha: '#d6dedb', verde: '#2f7a4f', erro: '#a23b2a' };
+const C = { tinta: '#0f2d33', tinta2: '#1d4a52', ipe: '#f5b800', ipeClaro: '#fff4cc', fundo: '#f3f5f2', suave: '#5b6c70', linha: '#e2e8e5', verde: '#1f8a5b', erro: '#b3412f', web: '#2563c9' };
+const COR = { Bar: '#e0661b', Cafeteria: '#7a5230', Restaurante: '#0f7c8c', Pizzaria: '#c0322b', Sorveteria: '#c0368f', Lanchonete: '#b88207' };
+const corDe = (cat) => COR[cat] ?? '#4b5d61';
 
 async function pedir(caminho, opcoes) {
   const r = await fetch(API + caminho, opcoes);
@@ -34,18 +37,46 @@ async function pedir(caminho, opcoes) {
   if (!r.ok) throw new Error(corpo.detalhes?.join('; ') || corpo.erro || `Erro ${r.status}`);
   return corpo;
 }
-// Selo dos lugares de teste e situação (a fonte real às vezes não traz o horário).
-const Ficticio = ({ fonte }) => (fonte === 'ficticio' ? <Text style={s.selo}> FICTÍCIO </Text> : null);
-function situacao(aberto, informado, agora) {
-  if (informado === false) return <Text style={{ color: C.suave, fontStyle: 'italic' }}>Horário não informado</Text>;
-  return <Text style={{ color: aberto ? C.verde : C.suave }}>{aberto ? (agora ? 'Aberto agora' : 'Aberto') : (agora ? 'Fechado agora' : 'Fechado')}</Text>;
-}
 const distancia = (m) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+const semAcento = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const dominio = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
+
+function Selo({ fonte }) {
+  if (fonte === 'ficticio') return <Text style={[s.selo, s.seloFicticio]}> FICTÍCIO </Text>;
+  if (fonte === 'web') return <Text style={[s.selo, s.seloWeb]}> DA WEB </Text>;
+  return null;
+}
+function Situacao({ aberto, informado, agora }) {
+  if (informado === false) return <Text style={{ color: C.suave, fontStyle: 'italic' }}>Horário não informado</Text>;
+  return <Text style={{ color: aberto ? C.verde : C.suave, fontWeight: '700' }}>{aberto ? (agora ? 'Aberto agora' : 'Aberto') : (agora ? 'Fechado agora' : 'Fechado')}</Text>;
+}
+function Icone({ categoria, tamanho = 44 }) {
+  const cor = corDe(categoria);
+  return (
+    <View style={[s.icone, { width: tamanho, height: tamanho, backgroundColor: `${cor}1f` }]}>
+      <Text style={{ color: cor, fontWeight: '800', fontSize: tamanho * 0.42 }}>{categoria?.[0] ?? '?'}</Text>
+    </View>
+  );
+}
+
+function entendido(f) {
+  if (!f) return [];
+  const e = [];
+  if (f.categoria) e.push(f.categoria);
+  if (f.aberto_hoje) e.push('aberto hoje');
+  if (f.aberto) e.push('aberto no horário');
+  if (f.pet_friendly) e.push('aceita pet');
+  if (f.area_externa) e.push('área externa');
+  if (f.wifi) e.push('Wi-Fi');
+  if (f.perto_de) e.push(`perto de ${f.perto_de === 'praca' ? 'praça' : f.perto_de}`);
+  for (const t of f.termos ?? []) e.push(`“${t}”`);
+  return e;
+}
 
 export default function App() {
   const [texto, setTexto] = useState('');
-  const [busca, setBusca] = useState(null);       // resposta de /busca-natural
-  const [detalhe, setDetalhe] = useState(null);   // resposta de /estabelecimentos/:id
+  const [busca, setBusca] = useState(null);
+  const [detalhe, setDetalhe] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
 
@@ -55,7 +86,7 @@ export default function App() {
     try {
       setBusca(await pedir('/busca-natural', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texto: t.trim(), ...CENTRO }),
+        body: JSON.stringify({ texto: t.trim(), ...CENTRO, raio: 3000 }),
       }));
     } catch (e) {
       setErro(`${e.message}. Confira se a API está rodando e se o celular está na mesma rede (${API}).`);
@@ -68,62 +99,67 @@ export default function App() {
   };
 
   if (detalhe) return <Detalhes d={detalhe} voltar={() => setDetalhe(null)} />;
+  const termos = (busca?.filtros_aplicados?.termos ?? []).map(semAcento);
 
   return (
     <SafeAreaView style={s.tela}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <View style={s.topo}>
         <Text style={s.marca}>CityExplorer</Text>
         <Text style={s.sub}>Centro de Uberaba</Text>
-      </View>
-
-      <View style={s.caixa}>
-        <Text style={s.rotulo}>PEÇA COM SUAS PALAVRAS</Text>
-        <View style={s.linha}>
-          <TextInput style={s.input} value={texto} onChangeText={setTexto} placeholder="ex.: barzinho aberto agora"
-                     returnKeyType="search" onSubmitEditing={() => buscar()} maxLength={300} accessibilityLabel="Pedido de busca" />
-          <Pressable style={({ pressed }) => [s.botao, pressed && { opacity: 0.8 }]} onPress={() => buscar()} accessibilityRole="button">
+        <View style={s.caixa}>
+          <TextInput style={s.input} value={texto} onChangeText={setTexto} placeholder="O que você quer fazer hoje?"
+                     placeholderTextColor="#8a9a9d" returnKeyType="search" onSubmitEditing={() => buscar()} maxLength={300}
+                     accessibilityLabel="Pedido de busca" />
+          <Pressable style={({ pressed }) => [s.botao, pressed && { opacity: 0.85 }]} onPress={() => buscar()} accessibilityRole="button">
             <Text style={s.botaoTexto}>Buscar</Text>
           </Pressable>
         </View>
-        {!busca && (
-          <View style={s.exemplos}>
-            {EXEMPLOS.map((ex) => (
-              <Pressable key={ex} onPress={() => buscar(ex)} style={s.chip}><Text style={s.chipTexto}>{ex}</Text></Pressable>
-            ))}
-          </View>
-        )}
       </View>
 
-      {carregando && <ActivityIndicator color={C.tinta} style={{ marginTop: 16 }} />}
+      {!busca && !carregando && (
+        <View style={s.exemplos}>
+          <Text style={s.rotulo}>EXPERIMENTE</Text>
+          {EXEMPLOS.map((ex) => (
+            <Pressable key={ex} onPress={() => buscar(ex)} style={s.chip}><Text style={s.chipTexto}>{ex}</Text></Pressable>
+          ))}
+        </View>
+      )}
+
+      {carregando && <ActivityIndicator color={C.tinta} style={{ marginTop: 24 }} />}
       {!!erro && <Text style={s.erro}>{erro}</Text>}
 
       {busca && !carregando && (
         <FlatList
           data={busca.resultados}
           keyExtractor={(r) => String(r.id)}
+          contentContainerStyle={{ padding: 14, paddingBottom: 30, gap: 10 }}
           ListHeaderComponent={
             <View style={s.resposta}>
               <Text style={s.respostaTexto}>{busca.resposta}</Text>
-              {busca.interpretacao.nao_atendido?.length > 0 && (
-                <Text style={s.nota}>Ainda não sei filtrar por: {busca.interpretacao.nao_atendido.join(', ')}.</Text>
-              )}
-              <Text style={s.nota}>{busca.interpretacao.origem === 'llm' ? 'Interpretado pela IA' : 'Interpretado por palavras-chave'}</Text>
+              <View style={s.linhaEtiquetas}>
+                <Text style={s.nota}>{busca.interpretacao.origem === 'llm' ? 'A IA entendeu: ' : 'Entendi: '}</Text>
+                {entendido(busca.filtros_aplicados).map((x) => <Text key={x} style={s.etiqueta}>{x}</Text>)}
+              </View>
             </View>
           }
           renderItem={({ item }) => (
-            <Pressable style={({ pressed }) => [s.item, pressed && { backgroundColor: '#fff' }]} onPress={() => abrir(item.id)}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.itemNome}>{item.nome} <Ficticio fonte={item.fonte} /></Text>
-                <Text style={s.itemMeta}>
-                  {item.categoria} · {situacao(item.aberto, item.horario_informado)}
-                  {item.ponto_proximo ? ` · perto da ${item.ponto_proximo}` : ''}
-                </Text>
+            <Pressable style={({ pressed }) => [s.cartao, pressed && { opacity: 0.9 }]} onPress={() => abrir(item.id)}>
+              <Icone categoria={item.categoria} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={s.cartaoNome}>{item.nome} <Selo fonte={item.fonte} /></Text>
+                <Text style={s.cartaoMeta}>{item.categoria} · {distancia(item.distancia_m)} · <Situacao aberto={item.aberto} informado={item.horario_informado} /></Text>
+                {item.tags?.length > 0 && (
+                  <View style={s.tags}>
+                    {item.tags.slice(0, 4).map((t) => (
+                      <Text key={t} style={[s.tag, termos.some((p) => semAcento(t).includes(p)) && s.tagBate]}>{t}</Text>
+                    ))}
+                  </View>
+                )}
               </View>
-              <Text style={s.itemDist}>{distancia(item.distancia_m)}</Text>
             </Pressable>
           )}
-          contentContainerStyle={{ paddingBottom: 24 }}
+          ListEmptyComponent={<Text style={s.vazio}>Nada no banco atende a esse pedido. Na versão web, use “Procurar na web”.</Text>}
         />
       )}
     </SafeAreaView>
@@ -132,70 +168,90 @@ export default function App() {
 
 function Detalhes({ d, voltar }) {
   const atributos = [[d.pet_friendly, 'Aceita pet'], [d.area_externa, 'Área externa'], [d.wifi, 'Wi-Fi'], [d.acessivel, 'Acessível']].filter(([v]) => v);
+  const fontes = Array.isArray(d.fontes_info) ? d.fontes_info : [];
+  const hoje = new Date().getDay();
   return (
     <SafeAreaView style={s.tela}>
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={{ padding: 20 }}>
+      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40 }}>
         <Pressable onPress={voltar} accessibilityRole="button"><Text style={s.voltar}>‹ Voltar</Text></Pressable>
-        <Text style={s.titulo}>{d.nome}</Text>
+        <View style={[s.detTopo, { borderTopColor: corDe(d.categoria) }]}>
+          <Icone categoria={d.categoria} tamanho={54} />
+          <View style={{ flex: 1 }}>
+            <Text style={s.titulo}>{d.nome}</Text>
+            <Text style={s.cartaoMeta}>{d.categoria}{d.faixa_preco ? ` · ${'$'.repeat(d.faixa_preco)}` : ''} · <Situacao aberto={d.aberto_agora} informado={d.horario_informado} agora /></Text>
+          </View>
+        </View>
         {d.fonte === 'ficticio' && <Text style={s.avisoFicticio}>Local fictício, criado para os testes do sistema. Não existe em Uberaba.</Text>}
-        {d.fonte === 'openstreetmap' && <Text style={s.nota}>Lugar real de Uberaba. Dados: © colaboradores do OpenStreetMap.</Text>}
-        <Text style={s.itemMeta}>
-          {d.categoria}{d.faixa_preco ? ` · ${'$'.repeat(d.faixa_preco)}` : ''} · {situacao(d.aberto_agora, d.horario_informado, true)}
-        </Text>
-        {!!d.descricao && <Text style={s.par}>{d.descricao}</Text>}
+        {!!(d.especialidades || d.descricao) && <Text style={s.par}>{d.especialidades || d.descricao}</Text>}
+        {(atributos.length > 0 || d.tags?.length > 0) && (
+          <View style={[s.tags, { marginTop: 10 }]}>
+            {atributos.map(([, t]) => <Text key={t} style={[s.tag, s.tagAtributo]}>{t}</Text>)}
+            {(d.tags ?? []).map((t) => <Text key={t} style={s.tag}>{t}</Text>)}
+          </View>
+        )}
         {!!d.endereco && <Text style={s.nota}>{d.endereco}</Text>}
-        <View style={s.exemplos}>{atributos.map(([, t]) => <View key={t} style={s.chip}><Text style={s.chipTexto}>{t}</Text></View>)}</View>
-        {d.nota_media != null && <Text style={s.par}>Nota {String(d.nota_media).replace('.', ',')} de 5 ({d.total_avaliacoes} {d.total_avaliacoes === 1 ? 'avaliação' : 'avaliações'})</Text>}
+        {!!d.instagram && <Text style={s.link} onPress={() => Linking.openURL(`https://instagram.com/${d.instagram.replace(/^@/, '')}`)}>@{d.instagram.replace(/^@/, '')}</Text>}
+
         <Text style={s.secao}>Horários</Text>
-        {d.horario_informado === false && <Text style={s.nota}>A fonte não informa o horário de funcionamento deste lugar.</Text>}
-        {d.horario_informado !== false && DIAS.map((dia, i) => {
-          const hs = d.horarios.filter((h) => h.dia_semana === i);
-          return (
-            <View key={dia} style={s.hora}>
-              <Text style={s.nota}>{dia}</Text>
-              <Text>{hs.length ? hs.map((h) => `${h.abre}–${h.fecha}`).join(', ') : 'Fechado'}</Text>
-            </View>
-          );
-        })}
-        {d.eventos.length > 0 && <Text style={s.secao}>Próximos eventos</Text>}
-        {d.eventos.map((ev) => (
-          <Text key={ev.id} style={s.par}>
-            {ev.nome} — {new Date(ev.inicio).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-          </Text>
-        ))}
+        {d.horario_informado === false
+          ? <Text style={s.nota}>A fonte não informa o horário de funcionamento deste lugar.</Text>
+          : DIAS.map((dia, i) => {
+            const hs = d.horarios.filter((h) => h.dia_semana === i);
+            return (
+              <View key={dia} style={s.hora}>
+                <Text style={[s.nota, i === hoje && { color: C.tinta, fontWeight: '700' }]}>{dia}{i === hoje ? ' (hoje)' : ''}</Text>
+                <Text style={i === hoje ? { fontWeight: '700' } : null}>{hs.length ? hs.map((h) => `${h.abre}–${h.fecha}`).join(', ') : 'Fechado'}</Text>
+              </View>
+            );
+          })}
+        {d.origem_horario === 'web' && <Text style={s.nota}>Horário obtido numa pesquisa na web. Confirme antes de ir.</Text>}
+
+        {fontes.length > 0 && <Text style={s.secao}>Fontes</Text>}
+        {fontes.map((f) => <Text key={f.url} style={s.link} onPress={() => Linking.openURL(f.url)}>{dominio(f.url)}</Text>)}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+const sombra = Platform.select({ web: { boxShadow: '0 2px 10px rgba(15,45,51,.08)' }, default: { elevation: 2, shadowColor: '#0f2d33', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } } });
 const s = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: C.papel, paddingTop: Platform.OS === 'android' ? 32 : 0 },
-  topo: { paddingHorizontal: 20, paddingTop: 12 },
-  marca: { fontSize: 28, fontWeight: '800', color: C.tinta, letterSpacing: -0.5 },
-  sub: { color: C.suave, fontSize: 14 },
-  caixa: { padding: 20, paddingBottom: 12, borderBottomWidth: 1, borderColor: C.linha },
-  rotulo: { fontSize: 12, fontWeight: '700', color: C.suave, letterSpacing: 0.6, marginBottom: 6 },
-  linha: { flexDirection: 'row', gap: 8 },
-  input: { flex: 1, borderWidth: 1.5, borderColor: C.tinta, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#fff', fontSize: 16 },
-  botao: { backgroundColor: C.tinta, borderRadius: 10, paddingHorizontal: 16, justifyContent: 'center' },
+  tela: { flex: 1, backgroundColor: C.fundo },
+  topo: { backgroundColor: C.tinta, paddingHorizontal: 18, paddingTop: Platform.OS === 'android' ? 42 : 14, paddingBottom: 18 },
+  marca: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.5 },
+  sub: { color: '#b9cfd2', fontSize: 14, marginBottom: 12 },
+  caixa: { flexDirection: 'row', gap: 6, backgroundColor: '#fff', borderRadius: 16, padding: 5 },
+  input: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: '#18282c' },
+  botao: { backgroundColor: C.tinta, borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center' },
   botaoTexto: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  exemplos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  chip: { borderWidth: 1, borderColor: C.linha, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  chipTexto: { color: C.tinta, fontSize: 13 },
-  erro: { color: C.erro, margin: 20 },
-  resposta: { margin: 16, marginBottom: 6, backgroundColor: '#fff', borderLeftWidth: 4, borderColor: C.ipe, borderRadius: 6, padding: 12 },
-  respostaTexto: { fontSize: 15, color: C.tinta },
+  exemplos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 },
+  rotulo: { width: '100%', fontSize: 12, fontWeight: '700', color: C.suave, letterSpacing: 0.6 },
+  chip: { borderWidth: 1, borderColor: C.linha, backgroundColor: '#fff', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  chipTexto: { color: C.tinta, fontSize: 13.5 },
+  erro: { color: C.erro, margin: 18 },
+  resposta: { backgroundColor: '#fff', borderLeftWidth: 4, borderColor: C.ipe, borderRadius: 12, padding: 12, marginBottom: 4, ...sombra },
+  respostaTexto: { fontSize: 15, color: C.tinta, fontWeight: '600' },
+  linhaEtiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 8, alignItems: 'center' },
+  etiqueta: { backgroundColor: C.ipeClaro, color: '#5a4300', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 1, fontSize: 13, fontWeight: '600', overflow: 'hidden' },
   nota: { color: C.suave, fontSize: 13, marginTop: 4 },
-  item: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.linha },
-  itemNome: { fontSize: 16, fontWeight: '700', color: C.tinta },
-  itemMeta: { color: C.suave, fontSize: 14, marginTop: 2 },
-  itemDist: { fontWeight: '700', color: C.tinta, marginLeft: 12 },
-  voltar: { color: C.tinta, fontSize: 16, marginBottom: 8 },
-  titulo: { fontSize: 26, fontWeight: '800', color: C.tinta },
-  par: { fontSize: 15, marginTop: 10, color: '#1d2b2f' },
+  cartao: { flexDirection: 'row', gap: 12, backgroundColor: '#fff', borderRadius: 14, padding: 12, ...sombra },
+  icone: { borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  cartaoNome: { fontSize: 16, fontWeight: '700', color: C.tinta },
+  cartaoMeta: { color: C.suave, fontSize: 13.5 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 4 },
+  tag: { backgroundColor: '#eef2f0', color: C.tinta2, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 1, fontSize: 12.5, overflow: 'hidden' },
+  tagBate: { backgroundColor: C.ipeClaro, color: '#5a4300', fontWeight: '700' },
+  tagAtributo: { backgroundColor: '#e6f4ec', color: C.verde },
+  selo: { fontSize: 10, fontWeight: '800' },
+  seloFicticio: { color: '#6a4b00', backgroundColor: C.ipeClaro },
+  seloWeb: { color: C.web, backgroundColor: '#eef4ff' },
+  vazio: { color: C.suave, textAlign: 'center', backgroundColor: '#fff', borderRadius: 12, padding: 16 },
+  voltar: { color: C.tinta2, fontSize: 16, fontWeight: '600', marginBottom: 10 },
+  detTopo: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, padding: 14, borderTopWidth: 5, ...sombra },
+  titulo: { fontSize: 23, fontWeight: '800', color: C.tinta },
+  avisoFicticio: { backgroundColor: C.ipeClaro, borderLeftWidth: 4, borderColor: C.ipe, padding: 8, marginTop: 10, fontSize: 14 },
+  par: { fontSize: 15, marginTop: 12, color: '#18282c' },
+  link: { color: C.web, fontSize: 14, marginTop: 6 },
   secao: { fontSize: 17, fontWeight: '700', color: C.tinta, marginTop: 20, marginBottom: 4 },
-  selo: { fontSize: 10, fontWeight: '700', color: '#6a4b00', backgroundColor: '#fdf3cf' },
-  avisoFicticio: { backgroundColor: '#fdf3cf', borderLeftWidth: 4, borderColor: C.ipe, padding: 8, marginVertical: 6, fontSize: 14 },
-  hora: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 1, borderColor: C.linha },
+  hora: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, borderBottomWidth: 1, borderColor: C.linha },
 });
