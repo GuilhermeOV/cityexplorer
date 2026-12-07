@@ -173,6 +173,15 @@ export default function App() {
     return () => clearTimeout(t);
   }, [endereco]);
   const escolherSugestao = (s) => {
+    // rua escolhida com número digitado ("Mario Vinicius, 713"): procura o número nessa rua
+    const numero = endereco.match(/\b\d{1,5}\b/)?.[0];
+    if (numero && s.tipo === 'rua') {
+      setSugEndereco([]); setBuscandoEndereco(true);
+      geocodificar(`${s.nome}, ${numero}`)
+        .then((r) => { setOrigem({ lat: r.lat, lon: r.lon, rotulo: r.aproximado ? s.nome : `${s.nome}, ${numero}` }); setAvisoLocal(r.aviso ?? ''); setMenuLocal(false); setEndereco(''); })
+        .catch((err) => setAvisoLocal(err.message)).finally(() => setBuscandoEndereco(false));
+      return;
+    }
     setOrigem({ lat: s.lat, lon: s.lon, rotulo: s.nome });
     setAvisoLocal(''); setMenuLocal(false); setEndereco(''); setSugEndereco([]);
   };
@@ -208,7 +217,7 @@ export default function App() {
     try {
       const r = await geocodificar(endereco);
       setOrigem({ lat: r.lat, lon: r.lon, rotulo: r.rotulo });
-      setAvisoLocal(''); setMenuLocal(false); setEndereco(''); setSugEndereco([]);
+      setAvisoLocal(r.aviso ?? ''); setMenuLocal(false); setEndereco(''); setSugEndereco([]);
     } catch (err) { setAvisoLocal(err.message); } finally { setBuscandoEndereco(false); }
   };
 

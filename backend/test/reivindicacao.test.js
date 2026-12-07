@@ -62,8 +62,9 @@ test('34. "este lugar é meu": pedido, aprovação do admin e edição de horár
   assert.equal((await chamar('POST', `/estabelecimentos/${lugarId}/reivindicar`, { mensagem: 'outro pedido' }, dono)).status, 409);
 });
 
-test('35. autocompletar do ponto de partida: acha por pedaço do nome, sem acento, ignora número', async () => {
-  await query(`INSERT INTO ruas (nome, tipo, localizacao) VALUES ('Avenida Leopoldino de Oliveira', 'rua', ST_SetSRID(ST_MakePoint(-47.93, -19.75), 4326)::geography)
+test('35. autocompletar do ponto de partida: acha por pedaço do nome, sem acento, ignora número e tolera erro de grafia', async () => {
+  await query(`INSERT INTO ruas (nome, tipo, localizacao) VALUES ('Avenida Leopoldino de Oliveira', 'rua', ST_SetSRID(ST_MakePoint(-47.93, -19.75), 4326)::geography),
+                      ('Rua Mário Vinícios de Almeida', 'rua', ST_SetSRID(ST_MakePoint(-47.888, -19.742), 4326)::geography)
                ON CONFLICT DO NOTHING`);
   try {
     const r = await chamar('GET', `/geocodificar/sugestoes?q=${encodeURIComponent('av leopóldino, 1200')}`);
@@ -74,5 +75,8 @@ test('35. autocompletar do ponto de partida: acha por pedaço do nome, sem acent
     const lugar = (await chamar('GET', '/geocodificar/sugestoes?q=bar%20sem%20dono')).corpo.sugestoes;
     assert.ok(lugar.some((s) => s.tipo === 'lugar' && s.estabelecimento_id === lugarId));
     assert.deepEqual((await chamar('GET', '/geocodificar/sugestoes?q=ab')).corpo.sugestoes, []);   // curto demais
-  } finally { await query("DELETE FROM ruas WHERE nome = 'Avenida Leopoldino de Oliveira'"); }
+    // tolera erro de grafia: no OpenStreetMap a rua está como "Vinícios"
+    const errada = (await chamar('GET', `/geocodificar/sugestoes?q=${encodeURIComponent('Mario Vinicius de Almeida, 713')}`)).corpo.sugestoes;
+    assert.equal(errada[0].nome, 'Rua Mário Vinícios de Almeida');
+  } finally { await query("DELETE FROM ruas WHERE nome IN ('Avenida Leopoldino de Oliveira', 'Rua Mário Vinícios de Almeida')"); }
 });
