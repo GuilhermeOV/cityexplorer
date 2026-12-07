@@ -1,6 +1,6 @@
 // CityExplorer — app mobile (React Native + Expo).
 //
-// Busca em linguagem natural, lista de resultados e detalhes, usando a MESMA
+// Busca em linguagem natural, mapa, lista de resultados e detalhes, usando a MESMA
 // API REST da versão web: o app só mostra o que a API devolve; a IA, a
 // validação e as consultas ao banco ficam no servidor.
 // Visual 2: mesma identidade da versão web (azul-petróleo + amarelo-ipê,
@@ -12,6 +12,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
+import { Mapa } from './Mapa';
 
 // ----- Endereço da API -----
 // 1) EXPO_PUBLIC_API_URL no mobile/.env, se existir;
@@ -91,7 +92,7 @@ export default function App() {
       if (status !== 'granted') { setErro('Sem permissão de localização. Continuo a partir do centro de Uberaba.'); return; }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       const m = Math.round(pos.coords.accuracy ?? 0);
-      setOrigem({ lat: pos.coords.latitude, lon: pos.coords.longitude, rotulo: `Sua localização${m ? ` (precisão ~${m} m)` : ''}` });
+      setOrigem({ lat: pos.coords.latitude, lon: pos.coords.longitude, precisao: pos.coords.accuracy ?? 0, rotulo: `Sua localização${m ? ` (precisão ~${m} m)` : ''}` });
       if (busca) setBusca(null);
     } catch (e) {
       setErro(`Não consegui obter a localização: ${e.message}`);
@@ -139,6 +140,8 @@ export default function App() {
           </Pressable>
         </View>
       </View>
+
+      <Mapa origem={origem} resultados={busca && !carregando ? busca.resultados : []} corDe={corDe} abrir={abrir} />
 
       {!busca && !carregando && (
         <View style={s.exemplos}>
