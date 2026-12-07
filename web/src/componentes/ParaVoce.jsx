@@ -26,7 +26,7 @@ export function ParaVoce({ dados, carregando, erro, selecionar, curtir, categori
           </p>
           {dados.interesses?.length > 0 && (
             <div className="sugestoes">
-              {dados.interesses.map((i) => (
+              {dados.interesses.filter((i, n, todos) => todos.findIndex((x) => nomeInteresse(x.chave).toLowerCase() === nomeInteresse(i.chave).toLowerCase()) === n).map((i) => (
                 <button key={i.chave} type="button" className="chip" title="Buscar de novo"
                         onClick={() => buscar(nomeInteresse(i.chave))}>{nomeInteresse(i.chave)}</button>
               ))}

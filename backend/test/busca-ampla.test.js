@@ -88,3 +88,21 @@ test('33. balada: regras reconhecem e, sem horário informado, a busca mostra qu
     await query('DELETE FROM estabelecimentos WHERE id = $1', [lugar.id]);
   }
 });
+
+test('36. aprendizado: termo igual à categoria ("balada" + categoria Balada) vira um interesse só', async () => {
+  const { rows: [u] } = await query(
+    "INSERT INTO usuarios (nome, email, senha_hash) VALUES ('Baladeiro', $1, 'x') RETURNING id::int", [`baladeiro.${Date.now()}@teste.local`]);
+  try {
+    await query(`INSERT INTO buscas (usuario_id, texto, filtros, n_resultados)
+                 VALUES ($1, 'balada', '{"categoria": "Balada", "termos": ["balada", "funk"]}', 1),
+                        ($1, 'balada', '{"categoria": "Bar", "termos": ["balada"]}', 1)`, [u.id]);   // busca antiga, de antes da categoria
+    const token = gerarToken({ id: u.id, nome: 'Baladeiro', papel: 'usuario' });
+    const chaves = (await get(`/recomendacoes?${CENTRO}&raio=5000`, token)).corpo.interesses.map((x) => x.chave);
+    const { rows: [cat] } = await query("SELECT id FROM categorias WHERE nome = 'Balada' AND tipo = 'estabelecimento'");
+    assert.ok(chaves.includes(`cat:${cat.id}`));
+    assert.ok(chaves.includes('tag:funk'));
+    assert.ok(!chaves.includes('tag:balada'));
+    const pesos = Object.fromEntries((await get(`/recomendacoes?${CENTRO}&raio=5000`, token)).corpo.interesses.map((x) => [x.chave, x.peso]));
+    assert.ok(pesos[`cat:${cat.id}`] > pesos['tag:funk']);           // a busca antiga somou na categoria Balada
+  } finally { await query('DELETE FROM usuarios WHERE id = $1', [u.id]); }
+});

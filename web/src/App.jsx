@@ -103,7 +103,7 @@ export default function App() {
   // sugestões de busca vindas do que o sistema aprendeu
   const nomeInteresse = (chave) => (chave.startsWith('tag:') ? chave.slice(4)
     : chave.startsWith('cat:') ? todasCategorias.find((c) => String(c.id) === chave.slice(4))?.nome?.toLowerCase() : null);
-  const sugestoes = (recs?.interesses ?? []).map((i) => nomeInteresse(i.chave)).filter(Boolean).slice(0, 5);
+  const sugestoes = [...new Set((recs?.interesses ?? []).map((i) => nomeInteresse(i.chave)).filter(Boolean))].slice(0, 5);
 
   // ----- Roteiro -----
   const [roteiro, setRoteiro] = useState(null);

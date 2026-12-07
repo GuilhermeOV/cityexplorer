@@ -53,12 +53,20 @@ async function interessesPelasBuscas(usuarioId) {
     `SELECT b.filtros, EXTRACT(EPOCH FROM (now() - b.criado_em)) / 86400 AS dias, c.id AS categoria_id
      FROM buscas b LEFT JOIN categorias c ON c.tipo = 'estabelecimento' AND c.nome = b.filtros->>'categoria'
      WHERE b.usuario_id = $1 AND b.criado_em > now() - interval '90 days'`, [usuarioId]);
+  // termo que é o nome de uma categoria ("balada") conta como a categoria, não como tag
+  const cats = await query("SELECT id, nome FROM categorias WHERE tipo = 'estabelecimento'");
+  const catPorNome = new Map(cats.rows.map((c) => [semAcento(c.nome), c.id]));
   const v = {};
   const soma = (k, x) => { v[k] = (v[k] ?? 0) + x; };
   for (const b of rows) {
     const peso = Math.exp(-b.dias / DECAIMENTO_DIAS);
-    if (b.categoria_id) soma(`cat:${b.categoria_id}`, 1.5 * peso);
-    for (const t of b.filtros.termos ?? []) soma(`tag:${semAcento(t)}`, 1.5 * peso);
+    const vistas = new Set();
+    const somaCat = (id) => { if (!vistas.has(id)) { vistas.add(id); soma(`cat:${id}`, 1.5 * peso); } };
+    if (b.categoria_id) somaCat(b.categoria_id);
+    for (const t of b.filtros.termos ?? []) {
+      const n = semAcento(t);
+      if (catPorNome.has(n)) somaCat(catPorNome.get(n)); else soma(`tag:${n}`, 1.5 * peso);
+    }
     if (b.filtros.pet_friendly) soma('pet', peso);
     if (b.filtros.area_externa) soma('externa', peso);
     if (b.filtros.wifi) soma('wifi', peso);
