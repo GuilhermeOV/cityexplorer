@@ -52,12 +52,12 @@ a { color: var(--tinta-2); }
 .local-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .local-opcoes .chip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); color: #fff; }
 .local-endereco { display: flex; gap: 4px; width: 100%; position: relative; }
-.sugestoes { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1200; list-style: none; margin: 0; padding: 4px;
+.sug-endereco { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1200; list-style: none; margin: 0; padding: 4px;
   background: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-height: 280px; overflow-y: auto; }
-.sugestoes li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: 7px;
+.sug-endereco li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: 7px;
   cursor: pointer; color: var(--texto); font-size: 14px; }
-.sugestoes li small { color: #8a9a9d; font-size: 12px; white-space: nowrap; }
-.sugestoes li:hover, .sugestoes li.ativa { background: #eef3f2; }
+.sug-endereco li small { color: #8a9a9d; font-size: 12px; white-space: nowrap; }
+.sug-endereco li:hover, .sug-endereco li.ativa { background: #eef3f2; }
 .local-endereco input { flex: 1; min-width: 0; border: 0; border-radius: 9px; padding: 7px 10px; font-size: 14px; color: var(--texto); background: #fff; }
 .local-endereco input::placeholder { color: #8a9a9d; }
 .local-endereco button { border: 0; border-radius: 9px; padding: 0 12px; background: var(--ipe); color: var(--tinta); font-weight: 700; }

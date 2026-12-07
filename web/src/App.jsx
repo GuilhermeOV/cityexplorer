@@ -280,7 +280,7 @@ export default function App() {
                   aria-activedescendant={sugAtiva >= 0 ? `sug-${sugAtiva}` : undefined} autoComplete="off" />
                 <button type="submit" disabled={buscandoEndereco || endereco.trim().length < 3} title="Procurar o endereço exato (com número)">{buscandoEndereco ? '…' : 'OK'}</button>
                 {sugEndereco.length > 0 && (
-                  <ul className="sugestoes" id="sugestoes-endereco" role="listbox">
+                  <ul className="sug-endereco" id="sugestoes-endereco" role="listbox">
                     {sugEndereco.map((s, i) => (
                       <li key={`${s.tipo}-${s.nome}-${i}`} id={`sug-${i}`} role="option" aria-selected={i === sugAtiva}
                         className={i === sugAtiva ? 'ativa' : ''} onMouseDown={(e) => { e.preventDefault(); escolherSugestao(s); }}>

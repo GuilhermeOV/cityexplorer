@@ -25,7 +25,7 @@ export function DetalhesPonto({ id, voltar, selecionarLugar }) {
         <span className="selo-cat" style={{ width: 56, height: 56, background: '#6b8f7120', color: '#4f7356' }}><Icone nome="local" tamanho={28} /></span>
         <div>
           <h2>{p.nome}{p.fonte === 'ficticio' && <> <span className="selo-ficticio">fictício</span></>}</h2>
-          <p className="det-sub">{TIPO[p.tipo] ?? 'Ponto de interesse'} · espaço público</p>
+          <p className="det-sub">{TIPO[p.tipo] ?? 'Ponto de interesse'}{['praca', 'parque'].includes(p.tipo) ? ' · espaço público' : ''}</p>
         </div>
       </header>
       {p.descricao && !p.descricao.startsWith('Lugar real de Uberaba') && <p>{p.descricao}</p>}
@@ -42,7 +42,7 @@ export function DetalhesPonto({ id, voltar, selecionarLugar }) {
           </div>}
 
       <h3>De onde vêm estas informações</h3>
-      <p className="nota">Origem: {ORIGEM[p.fonte] ?? p.fonte}. Praças e parques não têm horário de funcionamento cadastrado.</p>
+      <p className="nota">Origem: {ORIGEM[p.fonte] ?? p.fonte}. Pontos de interesse não têm horário de funcionamento cadastrado.</p>
     </article>
   );
 }
